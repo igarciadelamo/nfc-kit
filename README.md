@@ -224,6 +224,19 @@ return `result=3`.
 | `4` | No reader. |
 | `5` | Unexpected error. |
 
+`scripts/nfc-tap.sh` maps each result to a distinct exit code, so CI can tell
+the failure apart without parsing text:
+
+| Exit | Result |
+| --- | --- |
+| `0` | `1` delivered |
+| `10` | `2` invalid tag |
+| `11` | `3` no destination |
+| `12` | `4` no reader |
+| `13` | `5` unexpected error |
+| `14` | no result or timeout |
+| `2` | usage error |
+
 For `implicit` and cold start, the destination activity needs the usual NFC
 intent filters. This is all a URL tag needs:
 
@@ -263,9 +276,20 @@ scripts/nfc-tap.sh --cold <package> scripts/examples/uri-text.json
 ```
 
 The script `force-stop`s the app, waits for the `cold id=<id> result=<code>`
-logcat line, prints `pid before=... after=...`, and exits non-zero unless the
-result is `1`. It honors `ANDROID_SERIAL`; pass `--keep-process` to skip the
-`force-stop` and launch into the running process instead.
+logcat line (20 seconds by default), prints `pid before=... after=...`, and
+exits non-zero unless the result is `1`. Set `NFC_TAP_TIMEOUT` or pass
+`--timeout <seconds>` to tune the wait on slow emulators. It honors
+`ANDROID_SERIAL`; pass `--keep-process` to skip the `force-stop` and launch into
+the running process instead.
+
+CI can use `--json` to get one object instead of the human-readable output:
+
+```bash
+scripts/nfc-tap.sh --cold --json --timeout 30 <package> scripts/examples/uri-text.json
+```
+
+The object contains `result` (the delivery code, or `null` on timeout), `code`
+(the shell exit code), `message` and `pid`.
 
 The activity is debug-only and guarded by `android.permission.DUMP`. The debug
 extra `--ez no_destination true` forces the "no destination" branch for testing.
