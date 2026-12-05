@@ -267,6 +267,33 @@ dependencies {
 `:nfc-test` brings `:nfc-reader` transitively in debug builds. Keep the explicit
 `:nfc-reader` dependency for release builds.
 
+## Release guard
+
+`:nfc-test` must stay on the debug classpath. If it accidentally becomes an
+`implementation` dependency, the runtime refuses to install in a non-debuggable
+app and logs `nfc-test is debug-only`, but a Gradle check catches the mistake
+earlier. Add this to your app module:
+
+```kotlin
+// app/build.gradle.kts
+val verifyReleaseHasNoNfcTest = tasks.register("verifyReleaseHasNoNfcTest") {
+    group = "verification"
+    description = "Fails if the debug-only nfc-test module leaks into the release classpath."
+    doLast {
+        val leaked = configurations.getByName("releaseRuntimeClasspath").files
+            .filter { it.name.contains("nfc-test") || it.path.contains("/nfc-test/") }
+        check(leaked.isEmpty()) {
+            "nfc-test must not be on the release classpath: ${leaked.joinToString()}"
+        }
+    }
+}
+
+tasks.named("check") { dependsOn(verifyReleaseHasNoNfcTest) }
+```
+
+This repository's sample runs the same idea against the packaged release APK in
+`:sample:verifyReleaseHasNoNfcTest`, which also runs in CI.
+
 ## Verification
 
 CI runs the JVM tests, the debug/release builds and the release guard:

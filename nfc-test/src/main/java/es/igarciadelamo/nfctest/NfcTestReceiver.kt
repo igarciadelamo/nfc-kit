@@ -28,7 +28,9 @@ class NfcTestReceiver : BroadcastReceiver() {
     }
 
     private fun handle(context: Context, intent: Intent): Outcome {
-        NfcTestRuntime.install(context)
+        if (!NfcTestRuntime.install(context)) {
+            return Outcome(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
+        }
 
         val mode = DeliveryMode.from(intent.getStringExtra(EXTRA_MODE))
             ?: return Outcome(

@@ -31,7 +31,9 @@ class NfcTestLaunchActivity : Activity() {
     }
 
     private fun handle(): Outcome {
-        NfcTestRuntime.install(this)
+        if (!NfcTestRuntime.install(this)) {
+            return Outcome(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
+        }
 
         val json = when {
             intent.hasExtra(EXTRA_TAG) -> intent.getStringExtra(EXTRA_TAG)
