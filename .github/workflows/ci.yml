@@ -42,6 +42,9 @@ jobs:
       # Each step is separate so a failure is obvious in the job summary. The
       # retry for transient repository errors lives in gradle.properties; tests
       # and compilation are never retried.
+      - name: Formatting
+        run: ./gradlew spotlessCheck
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 

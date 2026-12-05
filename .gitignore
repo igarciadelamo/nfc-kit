@@ -4,4 +4,6 @@ build/
 local.properties
 *.iml
 .idea/
+.kotlin/
+*.hprof
 .DS_Store

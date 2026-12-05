@@ -355,6 +355,7 @@ CI runs the JVM tests, the debug/release builds, Android lint and the release gu
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest
+./gradlew spotlessCheck
 ```
 
 The managed-device suites are **not** run in CI; run them locally:
