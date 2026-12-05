@@ -90,6 +90,10 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 - AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34 and
   36 images for the main matrix.
 
+The published `:nfc-reader` AAR merges the `NFC` permission and declares
+`android.hardware.nfc` with `required="false"`, so consumers do not declare them
+and the app remains installable on devices without NFC hardware.
+
 ## Getting started
 
 ### 1. Add the dependencies
