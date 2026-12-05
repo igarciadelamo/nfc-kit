@@ -33,6 +33,7 @@ jobs:
               testDebugUnitTest \
               assembleDebug \
               assembleRelease \
+              lint \
               :sample:verifyReleaseHasNoNfcTest; then
               exit 0
             fi

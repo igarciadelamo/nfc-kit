@@ -296,10 +296,10 @@ This repository's sample runs the same idea against the packaged release APK in
 
 ## Verification
 
-CI runs the JVM tests, the debug/release builds and the release guard:
+CI runs the JVM tests, the debug/release builds, Android lint and the release guard:
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug assembleRelease :sample:verifyReleaseHasNoNfcTest
+./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest
 ```
 
 The managed-device suites are **not** run in CI; run them locally:
