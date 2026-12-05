@@ -375,6 +375,7 @@ API 30, 34 and 36.
 | [`docs/COLD_START_RESULTS.md`](docs/COLD_START_RESULTS.md) | Cold-start implementation and results. |
 | [`docs/SPIKE_RESULTS.md`](docs/SPIKE_RESULTS.md) | Tag fabrication spike. |
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history and the `0.x` stability policy. |
 
 ## License
 
