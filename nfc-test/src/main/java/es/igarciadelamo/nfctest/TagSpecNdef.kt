@@ -6,8 +6,7 @@ import android.nfc.Tag
 import java.util.Base64
 
 /** Builds the real NDEF payload for a [TagSpec]. */
-fun TagSpec.toNdefMessage(): NdefMessage =
-    NdefMessage(records.map { it.toNdefRecord() }.toTypedArray())
+fun TagSpec.toNdefMessage(): NdefMessage = NdefMessage(records.map { it.toNdefRecord() }.toTypedArray())
 
 private fun TagRecord.toNdefRecord(): NdefRecord = when (this) {
     is TagRecord.Uri -> NdefRecord.createUri(value)

@@ -123,11 +123,7 @@ class NfcTestLaunchActivity : Activity() {
         }
     }
 
-    private class Outcome(
-        val code: Int,
-        val message: String,
-        val cause: Throwable? = null,
-    )
+    private class Outcome(val code: Int, val message: String, val cause: Throwable? = null)
 
     companion object {
         const val EXTRA_TAG = "tag"

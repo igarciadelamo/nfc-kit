@@ -1,0 +1,126 @@
+name: Bug report
+description: Report a reproducible problem with NFC Kit.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please fill in as much as you can: the result
+        code and the `NfcTest` logcat line usually identify the failure.
+
+        **Do not report security vulnerabilities here.** Use the private
+        channel described in [SECURITY.md](https://github.com/igarciadelamo/nfc-kit/blob/main/SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: NFC Kit version
+      description: The JitPack version, commit SHA or branch you are using.
+      placeholder: "0.3.0"
+    validations:
+      required: true
+
+  - type: input
+    id: api-level
+    attributes:
+      label: Android API level
+      description: The emulator or device API level, including the system image if known.
+      placeholder: "API 34, aosp"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device or emulator
+      description: Model, ABI and whether it is a physical device or an emulator.
+      placeholder: "Pixel 6 emulator, x86_64, Android Studio"
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: App setup
+      description: How `:nfc-reader` and `:nfc-test` are declared, and whether the app is debuggable.
+      placeholder: |
+        implementation(project(":nfc-reader"))
+        debugImplementation(project(":nfc-test"))
+        The app is installed with ./gradlew :app:installDebug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or steps to reproduce
+      description: The exact command, JSON spec and mode that trigger the problem.
+      render: shell
+      placeholder: |
+        scripts/nfc-tap.sh com.example.app scripts/examples/uri-text.json reader
+    validations:
+      required: true
+
+  - type: dropdown
+    id: result-code
+    attributes:
+      label: Result code
+      description: The value printed by the script or returned by the receiver.
+      options:
+        - "1 - delivered"
+        - "2 - invalid tag"
+        - "3 - no destination"
+        - "4 - no reader"
+        - "5 - unexpected error"
+        - "No result / script timed out"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead, including any exception or UI state.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logcat
+    attributes:
+      label: NfcTest logcat
+      description: Output of the command below, from a run that reproduces the issue.
+      render: shell
+      placeholder: adb logcat -d -s NfcTest
+    validations:
+      required: false
+
+  - type: textarea
+    id: nfc-state
+    attributes:
+      label: NFC state
+      description: Output of `adb shell dumpsys nfc`, if the problem involves adapter or reader state.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and documentation before opening this report.
+          required: true
+        - label: This is a debug build and `:nfc-test` is declared with `debugImplementation`.
+          required: true
+        - label: I removed secrets, tokens and personal data from the logs.
+          required: true

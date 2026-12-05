@@ -116,7 +116,7 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 
 ## Requirements
 
-- JDK 17 or newer.
+- JDK 17. This is the minimum and the version CI uses; newer JDKs work locally.
 - Android SDK with `compileSdk` 37 to build this repository.
 - AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34 and
   36 images for the main matrix.
@@ -355,6 +355,7 @@ CI runs the JVM tests, the debug/release builds, Android lint and the release gu
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest
+./gradlew spotlessCheck
 ```
 
 The managed-device suites are **not** run in CI; run them locally:
@@ -432,8 +433,10 @@ API 30, 34 and 36.
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and the `0.x` stability policy. |
 
-FAQ, troubleshooting, `CONTRIBUTING` and `SECURITY` guides are planned after
-the 0.3.0 launch.
+FAQ and troubleshooting guides are planned after the 0.3.0 launch. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,
+[SECURITY.md](SECURITY.md) for the threat model and vulnerability reporting,
+and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
 ## License
 

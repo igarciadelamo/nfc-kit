@@ -29,9 +29,11 @@ object TagSpecParser {
 
         val uid = parseUid(root.optString("uid").takeIf { it.isNotEmpty() })
         val readOnly = root.optBoolean("readOnly", false)
-        val records = parseRecords(root.optJSONArray("records") ?: throw TagSpecException(
-            "records is required and must be a non-empty array",
-        ))
+        val records = parseRecords(
+            root.optJSONArray("records") ?: throw TagSpecException(
+                "records is required and must be a non-empty array",
+            ),
+        )
 
         val spec = TagSpec(uid, readOnly, records)
         val estimated = records.sumOf { it.estimatedSize() }
@@ -134,12 +136,14 @@ object TagSpecParser {
     /** Rough encoded size: header plus type plus payload. */
     private fun TagRecord.estimatedSize(): Int = when (this) {
         is TagRecord.Uri -> 5 + 1 + value.toByteArray().size
+
         is TagRecord.Text -> 5 + 1 + 1 + lang.toByteArray().size + text.toByteArray().size
+
         is TagRecord.Mime -> 5 + mime.toByteArray().size + decodedLength(valueBase64)
+
         is TagRecord.External ->
             5 + "$domain:$typeName".toByteArray().size + decodedLength(valueBase64)
     }
 
-    private fun decodedLength(valueBase64: String): Int =
-        Base64.getDecoder().decode(valueBase64).size
+    private fun decodedLength(valueBase64: String): Int = Base64.getDecoder().decode(valueBase64).size
 }

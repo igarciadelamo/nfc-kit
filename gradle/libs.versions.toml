@@ -6,6 +6,8 @@ androidxTestRunner = "1.7.0"
 androidxTestUiautomator = "2.4.1"
 json = "20260814"
 junit = "4.13.2"
+ktlint = "1.8.0"
+spotless = "8.12.0"
 
 [libraries]
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }
@@ -19,3 +21,4 @@ json = { module = "org.json:json", version.ref = "json" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-test = { id = "com.android.test", version.ref = "agp" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

@@ -74,7 +74,6 @@ afterEvaluate {
     }
 }
 
-
 dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.junit)

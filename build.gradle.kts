@@ -8,14 +8,13 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.spotless)
 }
 
-/**
- * Single source of truth for Gradle Managed Devices.
- *
- * Applied by convention to every Android module, so the device set and the
- * allDevicesGroupAndroidTest alias never get copied between build files.
- */
+// Single source of truth for Gradle Managed Devices.
+//
+// Applied by convention to every Android module, so the device set and the
+// allDevicesGroupAndroidTest alias never get copied between build files.
 subprojects {
     fun configureManagedDevices(testOptions: TestOptions) {
         testOptions.animationsDisabled = true
@@ -62,5 +61,28 @@ subprojects {
     }
     pluginManager.withPlugin("com.android.test") {
         configureManagedDevices(extensions.getByType(TestExtension::class.java).testOptions)
+    }
+}
+
+// Formatting is applied from the root project so one command covers every
+// module. `spotlessCheck` runs in CI and fails on any unformatted Kotlin file.
+spotless {
+    kotlin {
+        target("**/*.kt")
+        targetExclude("**/build/**", ".gradle/**")
+        ktlint(libs.versions.ktlint.get())
+    }
+
+    kotlinGradle {
+        target("**/*.gradle.kts")
+        targetExclude("**/build/**", ".gradle/**")
+        ktlint(libs.versions.ktlint.get())
+    }
+
+    format("xml") {
+        target("**/*.xml")
+        targetExclude("**/build/**", ".gradle/**")
+        trimTrailingWhitespace()
+        endWithNewline()
     }
 }

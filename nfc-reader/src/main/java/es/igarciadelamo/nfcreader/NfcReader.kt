@@ -25,11 +25,7 @@ enum class EnableResult {
  * fake tags.
  */
 interface NfcReader {
-    fun enable(
-        activity: Activity,
-        callback: TagCallback,
-        flags: Int = DEFAULT_FLAGS,
-    ): EnableResult
+    fun enable(activity: Activity, callback: TagCallback, flags: Int = DEFAULT_FLAGS): EnableResult
 
     fun disable(activity: Activity)
 

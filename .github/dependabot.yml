@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      androidx-test:
+        patterns:
+          - "androidx.test*"
+      gradle-plugins:
+        patterns:
+          - "com.android.tools.build*"
+          - "com.diffplug.spotless*"
+          - "com.pinterest.ktlint*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

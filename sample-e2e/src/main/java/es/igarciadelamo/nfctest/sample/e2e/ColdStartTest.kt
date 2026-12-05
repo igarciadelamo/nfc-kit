@@ -185,11 +185,7 @@ class ColdStartTest {
 
     private data class Launch(val id: String, val output: String)
 
-    private fun launchCold(
-        json: String,
-        keepProcess: Boolean = false,
-        noDestination: Boolean = false,
-    ): Launch {
+    private fun launchCold(json: String, keepProcess: Boolean = false, noDestination: Boolean = false): Launch {
         if (!keepProcess) {
             shell("am force-stop $packageName")
         }
@@ -232,10 +228,9 @@ class ColdStartTest {
         return samplePid()
     }
 
-    private fun pidExists(pid: String): Boolean =
-        shell("ps -A").lineSequence().any { line ->
-            line.trim().split(Regex("\\s+")).getOrNull(1) == pid
-        }
+    private fun pidExists(pid: String): Boolean = shell("ps -A").lineSequence().any { line ->
+        line.trim().split(Regex("\\s+")).getOrNull(1) == pid
+    }
 
     private data class InstanceCounts(val created: Int, val live: Int)
 
@@ -278,11 +273,9 @@ class ColdStartTest {
         throw AssertionError("No cold log line for id=$id")
     }
 
-    private fun resultOf(line: String): Int =
-        RESULT.find(line)?.groupValues?.get(1)?.toInt() ?: -1
+    private fun resultOf(line: String): Int = RESULT.find(line)?.groupValues?.get(1)?.toInt() ?: -1
 
-    private fun shell(command: String): String =
-        device.executeShellCommand(command)
+    private fun shell(command: String): String = device.executeShellCommand(command)
 
     private companion object {
         const val TAG = "NfcE2E"

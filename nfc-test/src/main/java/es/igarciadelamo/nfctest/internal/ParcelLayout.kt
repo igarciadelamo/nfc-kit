@@ -28,12 +28,7 @@ internal interface TagParcelLayout {
  * Android 13 has the mCookie field but does not serialize it.
  */
 internal object ParcelLayoutApi26To33 : TagParcelLayout {
-    override fun writeToParcel(
-        dest: Parcel,
-        id: ByteArray,
-        techCodes: IntArray,
-        extras: Array<Bundle>,
-    ) {
+    override fun writeToParcel(dest: Parcel, id: ByteArray, techCodes: IntArray, extras: Array<Bundle>) {
         dest.writeInt(id.size)
         dest.writeByteArray(id)
         dest.writeInt(techCodes.size)
@@ -50,12 +45,7 @@ internal object ParcelLayoutApi26To33 : TagParcelLayout {
  * Same as [ParcelLayoutApi26To33] plus `long cookie` between serviceHandle and isMock.
  */
 internal object ParcelLayoutApi34Plus : TagParcelLayout {
-    override fun writeToParcel(
-        dest: Parcel,
-        id: ByteArray,
-        techCodes: IntArray,
-        extras: Array<Bundle>,
-    ) {
+    override fun writeToParcel(dest: Parcel, id: ByteArray, techCodes: IntArray, extras: Array<Bundle>) {
         dest.writeInt(id.size)
         dest.writeByteArray(id)
         dest.writeInt(techCodes.size)

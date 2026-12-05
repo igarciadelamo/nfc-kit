@@ -9,9 +9,8 @@ import java.util.concurrent.atomic.AtomicReference
  * Keeps the currently resumed Activity so the dispatcher can hand an Intent to
  * the app's own foreground Activity (Android 10+ forbids background launches).
  */
-class ResumedActivityTracker(
-    private val onDestroyed: (Activity) -> Unit = {},
-) : Application.ActivityLifecycleCallbacks {
+class ResumedActivityTracker(private val onDestroyed: (Activity) -> Unit = {}) :
+    Application.ActivityLifecycleCallbacks {
 
     private val current = AtomicReference<Activity?>(null)
 
