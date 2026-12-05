@@ -27,7 +27,6 @@ android {
     }
 }
 
-
 dependencies {
     implementation(project(":nfc-reader"))
     debugImplementation(project(":nfc-test"))
@@ -87,7 +86,10 @@ val verifyReleaseHasNoNfcTest = tasks.register("verifyReleaseHasNoNfcTest") {
         }.files.firstOrNull()
             ?: error("release APK not found; did assembleRelease run?")
 
-        val extracted = File(temporaryDir, "apk").apply { deleteRecursively(); mkdirs() }
+        val extracted = File(temporaryDir, "apk").apply {
+            deleteRecursively()
+            mkdirs()
+        }
         copy {
             from(zipTree(apk)) { include("classes*.dex") }
             into(extracted)

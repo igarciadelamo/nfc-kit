@@ -53,12 +53,7 @@ object ReceivedTags {
         )
     }
 
-    fun fromIntent(
-        source: String,
-        intent: Intent,
-        thread: String,
-        path: String? = null,
-    ): Delivery {
+    fun fromIntent(source: String, intent: Intent, thread: String, path: String? = null): Delivery {
         val tag = intent.tagExtra()
         val messages = intent.ndefMessages()
         val message = messages?.firstOrNull() ?: tag?.let { Ndef.get(it)?.cachedNdefMessage }
@@ -85,23 +80,21 @@ object ReceivedTags {
 
 /** Safe across API 30-36: the typed overload only exists from API 33. */
 @Suppress("DEPRECATION")
-fun Intent.ndefMessages(): Array<NdefMessage>? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES, NdefMessage::class.java)
-    } else {
-        // The platform returns a Parcelable[] whose runtime type is not NdefMessage[].
-        getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
-            ?.filterIsInstance<NdefMessage>()
-            ?.toTypedArray()
-    }
+fun Intent.ndefMessages(): Array<NdefMessage>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES, NdefMessage::class.java)
+} else {
+    // The platform returns a Parcelable[] whose runtime type is not NdefMessage[].
+    getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
+        ?.filterIsInstance<NdefMessage>()
+        ?.toTypedArray()
+}
 
 @Suppress("DEPRECATION")
-fun Intent.tagExtra(): Tag? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
-    } else {
-        getParcelableExtra(NfcAdapter.EXTRA_TAG)
-    }
+fun Intent.tagExtra(): Tag? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
+} else {
+    getParcelableExtra(NfcAdapter.EXTRA_TAG)
+}
 
 fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 

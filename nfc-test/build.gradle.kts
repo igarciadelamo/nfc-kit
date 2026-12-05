@@ -72,7 +72,6 @@ afterEvaluate {
     }
 }
 
-
 dependencies {
     api(project(":nfc-reader"))
 

@@ -72,8 +72,7 @@ object NfcTestRuntime {
     }
 
     /** True when the host application was built as debuggable. */
-    internal fun isDebuggable(flags: Int): Boolean =
-        (flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    internal fun isDebuggable(flags: Int): Boolean = (flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private fun logRejection(message: String) {
         if (!rejectionLogged) {

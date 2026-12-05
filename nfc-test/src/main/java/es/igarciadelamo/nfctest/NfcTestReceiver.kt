@@ -21,8 +21,10 @@ class NfcTestReceiver : BroadcastReceiver() {
             "-> result=${result.code} data=\"${result.message}\""
         when {
             result.code == TagDispatcher.CODE_DELIVERED -> Log.i(NfcTestRuntime.LOG_TAG, line)
+
             result.code == TagDispatcher.CODE_UNEXPECTED ->
                 Log.e(NfcTestRuntime.LOG_TAG, line, result.cause)
+
             else -> Log.w(NfcTestRuntime.LOG_TAG, line)
         }
     }
@@ -75,11 +77,7 @@ class NfcTestReceiver : BroadcastReceiver() {
         }
     }
 
-    private class Outcome(
-        val code: Int,
-        val message: String,
-        val cause: Throwable? = null,
-    )
+    private class Outcome(val code: Int, val message: String, val cause: Throwable? = null)
 
     companion object {
         const val ACTION_TAP = "es.igarciadelamo.nfctest.TAP"

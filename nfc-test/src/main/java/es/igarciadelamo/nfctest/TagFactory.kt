@@ -84,21 +84,16 @@ object TagFactory {
      * factory on this device. Tests use it to skip instead of failing when the
      * hidden API policy blocks the method.
      */
-    internal fun isReflectionAvailable(): Boolean =
-        Tag::class.java.declaredMethods.any {
-            it.name == "createMockTag" && Modifier.isStatic(it.modifiers)
-        }
-
-    private fun createInternal(
-        uid: ByteArray,
-        ndef: NdefMessage?,
-        readOnly: Boolean,
-        strategy: TagStrategy,
-    ): Tag = when (strategy) {
-        TagStrategy.PARCEL -> createWithParcel(uid, ndef, readOnly)
-        TagStrategy.REFLECTION -> createWithReflection(uid, ndef, readOnly)
-        TagStrategy.AUTO -> createAuto(uid, ndef, readOnly)
+    internal fun isReflectionAvailable(): Boolean = Tag::class.java.declaredMethods.any {
+        it.name == "createMockTag" && Modifier.isStatic(it.modifiers)
     }
+
+    private fun createInternal(uid: ByteArray, ndef: NdefMessage?, readOnly: Boolean, strategy: TagStrategy): Tag =
+        when (strategy) {
+            TagStrategy.PARCEL -> createWithParcel(uid, ndef, readOnly)
+            TagStrategy.REFLECTION -> createWithReflection(uid, ndef, readOnly)
+            TagStrategy.AUTO -> createAuto(uid, ndef, readOnly)
+        }
 
     private fun createAuto(uid: ByteArray, ndef: NdefMessage?, readOnly: Boolean): Tag {
         val failures = mutableListOf<String>()
@@ -182,12 +177,7 @@ object TagFactory {
     }
 
     /** Returns null when the tag is valid, or a human-readable problem otherwise. */
-    private fun selfCheck(
-        tag: Tag,
-        uid: ByteArray,
-        ndef: NdefMessage?,
-        readOnly: Boolean,
-    ): String? {
+    private fun selfCheck(tag: Tag, uid: ByteArray, ndef: NdefMessage?, readOnly: Boolean): String? {
         if (!tag.id.contentEquals(uid)) return "id does not match"
         val techList = tag.techList.toSet()
         if (NfcA::class.java.name !in techList) return "NfcA missing from tech list"

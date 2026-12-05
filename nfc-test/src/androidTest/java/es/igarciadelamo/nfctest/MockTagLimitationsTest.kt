@@ -7,11 +7,11 @@ import android.os.Build
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Documents how the mock Tag fails when an app tries to talk to the NFC service.
@@ -47,9 +47,11 @@ class MockTagLimitationsTest {
                 results.put(attempt("connect") { ndef.connect() })
                 results.put(valueOf("isConnected") { ndef.isConnected })
                 results.put(attempt("readNdefMessage") { ndef.ndefMessage })
-                results.put(attempt("writeNdefMessage") {
-                    ndef.writeNdefMessage(NdefMessage(NdefRecord.createUri("https://example.com")))
-                })
+                results.put(
+                    attempt("writeNdefMessage") {
+                        ndef.writeNdefMessage(NdefMessage(NdefRecord.createUri("https://example.com")))
+                    },
+                )
                 results.put(attempt("close") { ndef.close() })
             }
         } catch (t: Throwable) {

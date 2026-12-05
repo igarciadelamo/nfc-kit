@@ -4,11 +4,7 @@ package es.igarciadelamo.nfctest
  * Declarative description of a fake tag, independent of Android so it can be
  * parsed and validated in plain JVM unit tests.
  */
-data class TagSpec(
-    val uid: ByteArray,
-    val readOnly: Boolean,
-    val records: List<TagRecord>,
-) {
+data class TagSpec(val uid: ByteArray, val readOnly: Boolean, val records: List<TagRecord>) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is TagSpec) return false

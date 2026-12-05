@@ -11,11 +11,11 @@ enum class DeliveryMode {
     AUTO,
     READER,
     FOREGROUND,
-    IMPLICIT;
+    IMPLICIT,
+    ;
 
     companion object {
-        fun from(raw: String?): DeliveryMode? =
-            entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+        fun from(raw: String?): DeliveryMode? = entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
     }
 }
 
@@ -52,6 +52,7 @@ class TagDispatcher(
                 tracker.resumed != null -> DeliveryMode.FOREGROUND
                 else -> DeliveryMode.IMPLICIT
             }
+
             else -> mode
         }
         Log.i(NfcTestRuntime.LOG_TAG, "dispatching tag, requested=$mode effective=$effective")
@@ -64,12 +65,11 @@ class TagDispatcher(
         }
     }
 
-    private fun deliverToReader(tag: Tag): DeliveryResult =
-        if (reader.deliver(tag)) {
-            DeliveryResult(CODE_DELIVERED, "dispatched via reader")
-        } else {
-            DeliveryResult(CODE_NO_READER, "no active reader mode")
-        }
+    private fun deliverToReader(tag: Tag): DeliveryResult = if (reader.deliver(tag)) {
+        DeliveryResult(CODE_DELIVERED, "dispatched via reader")
+    } else {
+        DeliveryResult(CODE_NO_READER, "no active reader mode")
+    }
 
     private fun deliverToForeground(spec: TagSpec, tag: Tag): DeliveryResult {
         val activity = tracker.resumed
