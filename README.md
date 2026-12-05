@@ -131,10 +131,10 @@ library never forces NFC hardware filtering.
 
 | API level | Status | Verified |
 | --- | --- | --- |
-| 26 | Verified (`minSdk`) | 2026-11-25, `compatGroupAndroidTest` |
-| 30 | Verified | 2026-11-20, `allDevicesGroupAndroidTest` |
-| 34 | Verified | 2026-11-20, `allDevicesGroupAndroidTest` |
-| 36 | Verified | 2026-11-20, `allDevicesGroupAndroidTest` |
+| 26 | Verified (`minSdk`) | 2026-12-05, `compatGroupAndroidTest` |
+| 30 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 34 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 36 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
 | 35 | Pending | Not run yet |
 
 The repository builds with `compileSdk` 37. The AARs declare `minCompileSdk` 30,
