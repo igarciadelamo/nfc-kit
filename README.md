@@ -310,13 +310,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.2.2")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.2.2")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.3.0")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.3.0")
 }
 ```
 
-`0.2.2` is the latest published version. The `0.3.0` coordinates become
-available once the release tag is published; update the version then.
+`0.3.0` is the latest published version.
 
 `:nfc-test` brings `:nfc-reader` transitively in debug builds. Keep the explicit
 `:nfc-reader` dependency for release builds, and add the [release

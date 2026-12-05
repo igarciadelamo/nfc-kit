@@ -11,7 +11,7 @@ and this project adheres to a `0.x` versioning policy:
   documentation updates.
 - The public API is expected to stabilise at `1.0.0`.
 
-## [0.3.0] - unreleased
+## [0.3.0] - 2026-12-06
 
 ### Added
 
