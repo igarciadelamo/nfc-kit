@@ -116,7 +116,7 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 
 ## Requirements
 
-- JDK 17 or newer.
+- JDK 17. This is the minimum and the version CI uses; newer JDKs work locally.
 - Android SDK with `compileSdk` 37 to build this repository.
 - AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34 and
   36 images for the main matrix.
