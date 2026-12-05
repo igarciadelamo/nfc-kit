@@ -1,17 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.NFC" />
+
+    <!-- Keep debug builds installable on emulators without NFC hardware. -->
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
 
     <application>
         <!--
             Debug-only entry point. android.permission.DUMP is required so only
             the adb shell (and other DUMP holders) can send the broadcast.
+            ProtectedPermissions is intentional here: this component exists only
+            in debug builds and is removed from release by the release guard.
         -->
         <receiver
             android:name="es.igarciadelamo.nfctest.NfcTestReceiver"
             android:exported="true"
-            android:permission="android.permission.DUMP">
+            android:permission="android.permission.DUMP"
+            tools:ignore="ProtectedPermissions">
             <intent-filter>
                 <action android:name="es.igarciadelamo.nfctest.TAP" />
             </intent-filter>
@@ -21,6 +30,7 @@
             Debug-only cold-start trampoline. The adb shell starts it and it
             launches the destination Activity with the NFC Intent already set.
             DUMP keeps it reachable only from the shell and DUMP holders.
+            ProtectedPermissions is intentional, as above.
         -->
         <activity
             android:name="es.igarciadelamo.nfctest.NfcTestLaunchActivity"
@@ -29,7 +39,8 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:taskAffinity="" />
+            android:taskAffinity=""
+            tools:ignore="ProtectedPermissions" />
 
         <!-- Installs the activity tracker and the injectable reader at startup. -->
         <provider

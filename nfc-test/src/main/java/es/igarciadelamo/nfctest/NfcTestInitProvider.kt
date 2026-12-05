@@ -12,7 +12,7 @@ import android.net.Uri
 class NfcTestInitProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
-        context?.let(NfcTestRuntime::install)
+        context?.let { NfcTestRuntime.install(it) }
         return true
     }
 

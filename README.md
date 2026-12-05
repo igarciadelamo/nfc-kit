@@ -14,6 +14,38 @@
 
 ---
 
+> **Status:** pre-1.0 (`0.x`). The public API may change in minor releases; see
+> [CHANGELOG.md](CHANGELOG.md) for the release history and stability policy.
+
+> **What it doesn't do**
+>
+> - No HCE card emulation and no phone-to-phone NFC.
+> - No injection into third-party APKs or release builds.
+> - No NDEF I/O: `connect()`, `readNdefMessage()` and `writeNdefMessage()` fail.
+> - NFC-A / Type 2 tags only.
+
+## Try it in 2 minutes
+
+```bash
+git clone https://github.com/igarciadelamo/nfc-kit.git
+cd nfc-kit
+./gradlew :sample:installDebug
+```
+
+Open the **NFC Kit sample** app on the emulator or device, then send a fake tag
+from another terminal:
+
+```bash
+scripts/nfc-tap.sh es.igarciadelamo.nfctest.sample scripts/examples/uri-text.json
+```
+
+The script prints a `result=1` line and the sample app shows the delivered UID
+(`01020304`) and the URI and text records. No NFC radio is required.
+
+`nfc-tap.sh` needs `adb` on your `PATH` and a running emulator or device. On
+Windows, run it from Git Bash or WSL; native PowerShell and `cmd` are not
+supported. Set `ADB=/path/to/adb` if `adb` is not on `PATH`.
+
 ## Demo
 
 <p align="center">
@@ -85,10 +117,28 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 ## Requirements
 
 - JDK 17 or newer.
-- Android SDK with `compileSdk` 37 to build this repository. The AARs declare
-  `minCompileSdk` 30, so consumer apps can compile with 30 or newer.
+- Android SDK with `compileSdk` 37 to build this repository.
 - AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34 and
   36 images for the main matrix.
+
+The published `:nfc-reader` AAR merges the `NFC` permission and declares
+`android.hardware.nfc` with `required="false"`, so consumers do not declare them
+and the app remains installable on devices without NFC hardware. If you consume
+the source module directly, the same manifest is merged automatically. The
+library never forces NFC hardware filtering.
+
+## Compatibility
+
+| API level | Status | Verified |
+| --- | --- | --- |
+| 26 | Verified (`minSdk`) | 2026-12-05, `compatGroupAndroidTest` |
+| 30 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 34 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 36 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 35 | Pending | Not run yet |
+
+The repository builds with `compileSdk` 37. The AARs declare `minCompileSdk` 30,
+so consumer apps can compile with API 30 or newer.
 
 ## Getting started
 
@@ -157,6 +207,11 @@ stopped state still receives the broadcast.
 | `reader` | Delivers to the active reader-mode callback. | Read through `NfcReaders.get()` and call `enable()` / `disable()`. |
 | `foreground` | Starts the resumed activity with the foreground-dispatch intent. | Handle the NFC intent in `onNewIntent()`. No new code. |
 | `implicit` | Starts an activity through the NDEF/TECH/TAG intent cascade. | Declare the intent filters. No code change. |
+
+`foreground` delivers the NFC intent to the resumed activity; it does not call
+or verify `NfcAdapter.enableForegroundDispatch`. `auto` only checks whether
+reader mode is registered; it cannot detect foreground dispatch, so when reader
+mode is off it falls back to the resumed activity and then to implicit delivery.
 
 `foreground` and `implicit` require a foreground activity; without one they
 return `result=3`.
@@ -255,20 +310,52 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.3.0")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.3.0")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.2.2")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.2.2")
 }
 ```
 
+`0.2.2` is the latest published version. The `0.3.0` coordinates become
+available once the release tag is published; update the version then.
+
 `:nfc-test` brings `:nfc-reader` transitively in debug builds. Keep the explicit
-`:nfc-reader` dependency for release builds.
+`:nfc-reader` dependency for release builds, and add the [release
+guard](#release-guard) so a mistaken `implementation` dependency fails the
+build.
+
+## Release guard
+
+`:nfc-test` must stay on the debug classpath. If it accidentally becomes an
+`implementation` dependency, the runtime refuses to install in a non-debuggable
+app and logs `nfc-test is debug-only`, but a Gradle check catches the mistake
+earlier. Add this to your app module:
+
+```kotlin
+// app/build.gradle.kts
+val verifyReleaseHasNoNfcTest = tasks.register("verifyReleaseHasNoNfcTest") {
+    group = "verification"
+    description = "Fails if the debug-only nfc-test module leaks into the release classpath."
+    doLast {
+        val leaked = configurations.getByName("releaseRuntimeClasspath").files
+            .filter { it.name.contains("nfc-test") || it.path.contains("/nfc-test/") }
+        check(leaked.isEmpty()) {
+            "nfc-test must not be on the release classpath: ${leaked.joinToString()}"
+        }
+    }
+}
+
+tasks.named("check") { dependsOn(verifyReleaseHasNoNfcTest) }
+```
+
+This repository's sample runs the same idea against the packaged release APK in
+`:sample:verifyReleaseHasNoNfcTest`, which also runs in CI.
 
 ## Verification
 
-CI runs the JVM tests, the debug/release builds and the release guard:
+CI runs the JVM tests, the debug/release builds, Android lint and the release guard:
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug assembleRelease :sample:verifyReleaseHasNoNfcTest
+./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest
 ```
 
 The managed-device suites are **not** run in CI; run them locally:
@@ -344,6 +431,10 @@ API 30, 34 and 36.
 | [`docs/COLD_START_RESULTS.md`](docs/COLD_START_RESULTS.md) | Cold-start implementation and results. |
 | [`docs/SPIKE_RESULTS.md`](docs/SPIKE_RESULTS.md) | Tag fabrication spike. |
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history and the `0.x` stability policy. |
+
+FAQ, troubleshooting, `CONTRIBUTING` and `SECURITY` guides are planned after
+the 0.3.0 launch.
 
 ## License
 

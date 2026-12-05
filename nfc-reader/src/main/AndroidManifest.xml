@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Declared here so consumers do not have to remember it: without the NFC
+        permission, reader mode fails at runtime.
+    -->
+    <uses-permission android:name="android.permission.NFC" />
+
+    <!--
+        required=false keeps the app installable on devices without NFC hardware.
+    -->
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
+
+</manifest>
