@@ -11,6 +11,20 @@ and this project adheres to a `0.x` versioning policy:
   documentation updates.
 - The public API is expected to stabilise at `1.0.0`.
 
+## [Unreleased]
+
+### Changed
+
+- `:nfc-test` now honours the reader-mode technology flags registered with
+  `enable()`. A fake NFC-A tag is only delivered to a callback whose flags
+  accept NFC-A; a filtered `mode=reader` request returns result code `4`, and
+  `auto` falls back to foreground or implicit delivery.
+- An unknown `mode` is reported as an invalid request (result code `2`) instead
+  of an unexpected error (`5`).
+- Reader delivery re-checks the registration and Activity state on the binder
+  thread before invoking the callback, so a tag is not delivered after
+  `disable()` or Activity destruction.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

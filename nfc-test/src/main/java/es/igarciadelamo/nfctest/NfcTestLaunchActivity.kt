@@ -1,7 +1,6 @@
 package es.igarciadelamo.nfctest
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -30,71 +29,51 @@ class NfcTestLaunchActivity : Activity() {
         finishWithoutAnimation()
     }
 
-    private fun handle(): Outcome {
+    private fun handle(): DeliveryResult {
         if (!NfcTestRuntime.install(this)) {
-            return Outcome(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
+            return DeliveryResult(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
         }
 
         val json = when {
             intent.hasExtra(EXTRA_TAG) -> intent.getStringExtra(EXTRA_TAG)
             intent.hasExtra(EXTRA_TAG_B64) -> decodeBase64(intent.getStringExtra(EXTRA_TAG_B64))
             else -> null
-        } ?: return Outcome(TagDispatcher.CODE_INVALID_TAG, "missing tag extra (tag or tag_b64)")
+        } ?: return DeliveryResult(TagDispatcher.CODE_INVALID_TAG, "missing tag extra (tag or tag_b64)")
 
         val spec = try {
             TagSpecParser.parse(json)
         } catch (e: TagSpecException) {
-            return Outcome(TagDispatcher.CODE_INVALID_TAG, e.message.orEmpty(), e)
+            return DeliveryResult(TagDispatcher.CODE_INVALID_TAG, e.message.orEmpty(), e)
         }
 
         val tag = try {
             spec.toTag()
-        } catch (t: Throwable) {
-            return Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "tag creation failed: ${t.javaClass.name}: ${t.message}",
-                t,
-            )
+        } catch (e: Exception) {
+            return TagDispatcher.unexpectedFailure("tag creation failed", e)
         }
 
         if (intent.getBooleanExtra(EXTRA_NO_DESTINATION, false)) {
-            return Outcome(TagDispatcher.CODE_NO_DESTINATION, "no destination (debug flag)")
+            return DeliveryResult(TagDispatcher.CODE_NO_DESTINATION, "no destination (debug flag)")
         }
 
         val resolution = NfcIntentResolver(this).resolve(spec, tag)
-            ?: return Outcome(TagDispatcher.CODE_NO_DESTINATION, "no matching intent-filter")
+            ?: return DeliveryResult(TagDispatcher.CODE_NO_DESTINATION, "no matching intent-filter")
 
         val destination = resolution.intent.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
             startActivity(destination)
-            Outcome(
+            DeliveryResult(
                 TagDispatcher.CODE_DELIVERED,
                 "dispatched via cold implicit ${resolution.action.substringAfterLast('.')}",
             )
-        } catch (e: ActivityNotFoundException) {
-            Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "cold startActivity failed: ${e.javaClass.name}: ${e.message}",
-                e,
-            )
-        } catch (e: SecurityException) {
-            Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "cold startActivity failed: ${e.javaClass.name}: ${e.message}",
-                e,
-            )
-        } catch (t: Throwable) {
-            Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "cold startActivity failed: ${t.javaClass.name}: ${t.message}",
-                t,
-            )
+        } catch (e: Exception) {
+            TagDispatcher.unexpectedFailure("cold startActivity failed", e)
         }
     }
 
-    private fun log(id: String, outcome: Outcome) {
+    private fun log(id: String, outcome: DeliveryResult) {
         val line = "cold id=$id result=${outcome.code} data=\"${outcome.message}\""
         when (outcome.code) {
             TagDispatcher.CODE_DELIVERED -> Log.i(NfcTestRuntime.LOG_TAG, line)
@@ -122,8 +101,6 @@ class NfcTestLaunchActivity : Activity() {
             null
         }
     }
-
-    private class Outcome(val code: Int, val message: String, val cause: Throwable? = null)
 
     companion object {
         const val EXTRA_TAG = "tag"

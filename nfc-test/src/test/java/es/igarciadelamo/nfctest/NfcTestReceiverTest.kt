@@ -1,0 +1,63 @@
+package es.igarciadelamo.nfctest
+
+import android.app.Application
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** JVM coverage for the adb receiver's request validation. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class NfcTestReceiverTest {
+
+    private val application = ApplicationProvider.getApplicationContext<Application>()
+
+    @Before
+    fun makeTheHostDebuggable() {
+        application.applicationInfo.flags =
+            application.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+    }
+
+    @Test
+    fun unknownModeIsAnInvalidRequest() {
+        val receiver = NfcTestReceiver()
+
+        val result = receiver.handle(application, intent(mode = "nope"))
+
+        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertTrue(result.message.contains("invalid request"))
+        assertTrue(result.message.contains("unknown mode"))
+    }
+
+    @Test
+    fun missingTagIsInvalid() {
+        val receiver = NfcTestReceiver()
+
+        val result = receiver.handle(application, intent(mode = "auto"))
+
+        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertTrue(result.message.contains("missing tag extra"))
+    }
+
+    @Test
+    fun malformedJsonIsInvalid() {
+        val receiver = NfcTestReceiver()
+
+        val result = receiver.handle(application, intent(mode = "auto", tag = "{ not json"))
+
+        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertTrue(result.message.contains("invalid JSON"))
+    }
+
+    private fun intent(mode: String, tag: String? = null): Intent = Intent(NfcTestReceiver.ACTION_TAP).apply {
+        putExtra(NfcTestReceiver.EXTRA_MODE, mode)
+        if (tag != null) putExtra(NfcTestReceiver.EXTRA_TAG, tag)
+    }
+}

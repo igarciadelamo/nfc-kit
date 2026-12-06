@@ -3,6 +3,7 @@ package es.igarciadelamo.nfctest
 import android.app.Activity
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
+import android.nfc.NfcAdapter
 import android.nfc.Tag
 import es.igarciadelamo.nfcreader.EnableResult
 import es.igarciadelamo.nfcreader.NfcReader
@@ -11,6 +12,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -80,6 +82,72 @@ class InjectableNfcReaderTest {
     }
 
     @Test
+    fun nfcAFlagAcceptsTheFakeTag() {
+        val latch = CountDownLatch(1)
+        reader.enable(activity, TagCallback { latch.countDown() }, flags = NfcAdapter.FLAG_READER_NFC_A)
+
+        assertTrue(reader.deliver(tag))
+        assertTrue("callback did not run", latch.await(2, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun combinedFlagsAcceptTheFakeTag() {
+        val latch = CountDownLatch(1)
+        val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B
+        reader.enable(activity, TagCallback { latch.countDown() }, flags = flags)
+
+        assertTrue(reader.deliver(tag))
+        assertTrue("callback did not run", latch.await(2, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun flagsWithoutNfcAFilterTheFakeTag() {
+        val called = AtomicBoolean(false)
+        reader.enable(activity, TagCallback { called.set(true) }, flags = NfcAdapter.FLAG_READER_NFC_B)
+
+        assertFalse(reader.deliver(tag))
+        assertFalse(reader.accepts(tag))
+        assertEquals(ReaderDelivery.FILTERED, reader.deliverWithOutcome(tag))
+        drainExecutor()
+        assertFalse("filtered tag reached the callback", called.get())
+    }
+
+    @Test
+    fun nfcAFlagAcceptsTheFakeTagForAutoDelivery() {
+        reader.enable(activity, TagCallback { }, flags = NfcAdapter.FLAG_READER_NFC_A)
+
+        assertTrue(reader.accepts(tag))
+    }
+
+    @Test
+    fun disableBeforeExecutionDropsTheQueuedTag() {
+        val called = AtomicBoolean(false)
+        val release = blockExecutor()
+        reader.enable(activity, TagCallback { called.set(true) })
+
+        assertTrue(reader.deliver(tag))
+        reader.disable(activity)
+        release.countDown()
+        drainExecutor()
+
+        assertFalse("tag was delivered after disable", called.get())
+    }
+
+    @Test
+    fun destroyBeforeExecutionDropsTheQueuedTag() {
+        val called = AtomicBoolean(false)
+        val release = blockExecutor()
+        reader.enable(activity, TagCallback { called.set(true) })
+
+        assertTrue(reader.deliver(tag))
+        controller.destroy()
+        release.countDown()
+        drainExecutor()
+
+        assertFalse("tag was delivered after the Activity was destroyed", called.get())
+    }
+
+    @Test
     fun disableClearsTheRegistration() {
         reader.enable(activity, TagCallback { })
         reader.disable(activity)
@@ -134,13 +202,39 @@ class InjectableNfcReaderTest {
         assertFalse(reader.isActive)
     }
 
+    @Test(expected = FakeError::class)
+    fun enableDoesNotSwallowErrors() {
+        realReader.error = FakeError()
+
+        reader.enable(activity, TagCallback { })
+    }
+
+    private fun blockExecutor(): CountDownLatch {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        executor.execute {
+            started.countDown()
+            release.await(2, TimeUnit.SECONDS)
+        }
+        assertTrue("executor did not start the blocker", started.await(2, TimeUnit.SECONDS))
+        return release
+    }
+
+    private fun drainExecutor() {
+        val drained = CountDownLatch(1)
+        executor.execute { drained.countDown() }
+        assertTrue("executor did not drain", drained.await(2, TimeUnit.SECONDS))
+    }
+
     private class FakeRealReader : NfcReader {
         var failure: RuntimeException? = null
+        var error: Error? = null
         var enabled = false
         var lastActivity: Activity? = null
         var lastFlags: Int? = null
 
         override fun enable(activity: Activity, callback: TagCallback, flags: Int): EnableResult {
+            error?.let { throw it }
             failure?.let { throw it }
             enabled = true
             lastActivity = activity
@@ -149,10 +243,13 @@ class InjectableNfcReaderTest {
         }
 
         override fun disable(activity: Activity) {
+            error?.let { throw it }
             failure?.let { throw it }
             enabled = false
         }
     }
+
+    private class FakeError : Error()
 
     private companion object {
         const val TEST_BINDER_THREAD = "NfcTest-binder-test"
