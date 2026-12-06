@@ -1,6 +1,6 @@
 # Parcel layout of `android.nfc.Tag`
 
-Source review: **2026-11-20**. Everything below was read directly from the AOSP
+Source review: **2026-11-20**. Empirical verification: **2026-12-06** (API 35). Everything below was read directly from the AOSP
 source for the relevant branch; the empirical comparison is in
 [`SPIKE_RESULTS.md`](SPIKE_RESULTS.md).
 
@@ -12,11 +12,13 @@ matter for NFC Kit:
 | Family | APIs | `long cookie` | `Tag.createMockTag` |
 | --- | --- | --- | --- |
 | A | 26 through 33 | No | `(byte[] id, int[] techList, Bundle[] extras)` |
-| B | 34, 36 (35 not reviewed) | Yes | `(byte[] id, int[] techList, Bundle[] extras, long cookie)` |
+| B | 34, 35, 36 | Yes | `(byte[] id, int[] techList, Bundle[] extras, long cookie)` |
 
 `Tag.java` was reviewed in `frameworks/base` for API 26, 30 and 34, and in the
 Mainline module `packages/modules/Nfc` for API 36. Android 8.0 through Android 13
-share the same layout. Android 15 (API 35) was not reviewed.
+share the same layout. Android 15 (API 35) was verified empirically on a GMD
+AOSP emulator; its source branch was not separately reviewed because `Tag.java`
+moved between AOSP repositories.
 
 ## Fields, in order
 
@@ -94,6 +96,16 @@ Status: **VERIFIED in source**. This is the first family with a serialized
 `cookie`. Android 13 (API 33) already has the `mCookie` field but does **not**
 write it to the Parcel.
 
+## API 35 (Android 15)
+
+`ParcelLayoutDiagnosticTest` on a GMD AOSP API 35 emulator (2026-12-06) decoded
+the hand-written layout with `Tag.CREATOR` and re-serialized it with
+`Tag.writeToParcel`: **420 bytes, byte-for-byte identical**. The serialized
+layout is the same as API 34. `Tag.createMockTag` was blocked by the hidden API
+policy, so the REFLECTION contrast was skipped on this run.
+
+Status: **VERIFIED empirically**.
+
 ## API 36 (Android 16)
 
 Source:
@@ -132,7 +144,9 @@ layout with a Tag created by `Tag.createMockTag` and with the output of
 | 26 | 408 B | byte-for-byte identical | `(byte[], int[], Bundle[])` |
 | 30 | 408 B | byte-for-byte identical | `(byte[], int[], Bundle[])` |
 | 34 | 420 B | byte-for-byte identical | `(byte[], int[], Bundle[], long)` |
+| 35 | 420 B | byte-for-byte identical | not observed (hidden API blocked) |
 | 36 | 428 B | byte-for-byte identical | `(byte[], int[], Bundle[], long)` |
 
 Run on GMD AOSP emulators (Pixel 6): API 26 on 2026-11-25, API 30/34/36 on
-2026-11-20. Details and commands are in [`SPIKE_RESULTS.md`](SPIKE_RESULTS.md).
+2026-11-20, API 35 on 2026-12-06. Details and commands are in
+[`SPIKE_RESULTS.md`](SPIKE_RESULTS.md).

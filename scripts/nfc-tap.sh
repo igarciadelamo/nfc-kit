@@ -1,29 +1,86 @@
 #!/usr/bin/env bash
 # Sends a fake NFC tag to an app that includes the debug-only :nfc-test module.
 #
-#   nfc-tap.sh <package> <json-file|-> [mode]
-#   nfc-tap.sh --cold <package> <json-file|-> [--keep-process]
+#   nfc-tap.sh [--cold] [--json] [--timeout <seconds>] <package> <json-file|-> [mode]
+#   nfc-tap.sh --cold [--json] [--timeout <seconds>] <package> <json-file|-> [--keep-process]
 #
 # mode: auto (default) | reader | foreground | implicit
 # --cold starts NfcTestLaunchActivity from the shell (cold process) and waits
 # for the `cold id=... result=...` logcat line. Honors ANDROID_SERIAL.
-# Exits non-zero unless the result is 1.
+# --timeout sets the cold-start wait in seconds; NFC_TAP_TIMEOUT is the default.
+# --json prints one machine-readable object with result, code, message and pid.
+#
+# Exit codes:
+#   0  delivered (result 1)
+#   2  usage error
+#   10 invalid tag (result 2)
+#   11 no destination (result 3)
+#   12 no reader (result 4)
+#   13 unexpected error (result 5)
+#   14 no result or timeout
 
 set -u
 
 COLD=0
+JSON_OUTPUT=0
 KEEP_PROCESS=0
+TIMEOUT=${NFC_TAP_TIMEOUT:-20}
 
-if [ "${1:-}" = "--cold" ]; then
-    COLD=1
-    shift
-fi
+usage() {
+    cat >&2 <<'EOF'
+usage: nfc-tap.sh [--cold] [--json] [--timeout <seconds>] <package> <json-file|-> [mode|--keep-process]
 
-if [ $# -lt 2 ]; then
-    echo "usage: $0 [--cold] <package> <json-file|-> [mode|--keep-process]" >&2
+  mode: auto (default) | reader | foreground | implicit
+  --cold        start the cold-start trampoline and wait for its logcat line
+  --json        print one JSON object instead of human-readable output
+  --timeout N   cold-start wait in seconds (default: NFC_TAP_TIMEOUT or 20)
+EOF
+}
+
+fail_usage() {
+    echo "error: $1" >&2
+    usage
     exit 2
-fi
+}
 
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --cold)
+            COLD=1
+            shift
+            ;;
+        --json)
+            JSON_OUTPUT=1
+            shift
+            ;;
+        --timeout)
+            [ $# -ge 2 ] || fail_usage "--timeout needs a value"
+            TIMEOUT=$2
+            shift 2
+            ;;
+        --timeout=*)
+            TIMEOUT=${1#*=}
+            shift
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            fail_usage "unknown option: $1"
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+case "$TIMEOUT" in
+    '' | *[!0-9]*) fail_usage "timeout must be a positive integer" ;;
+esac
+[ "$TIMEOUT" -gt 0 ] || fail_usage "timeout must be a positive integer"
+
+[ $# -ge 2 ] || fail_usage "missing package or JSON file"
 PACKAGE=$1
 SOURCE=$2
 shift 2
@@ -32,12 +89,12 @@ MODE=auto
 if [ "$COLD" = "1" ]; then
     if [ "${1:-}" = "--keep-process" ]; then
         KEEP_PROCESS=1
-    elif [ $# -gt 0 ]; then
-        echo "error: --cold accepts only --keep-process after the json file" >&2
-        exit 2
+        shift
     fi
+    [ $# -eq 0 ] || fail_usage "--cold accepts only --keep-process after the JSON file"
 else
     MODE=${1:-auto}
+    [ $# -le 1 ] || fail_usage "too many arguments"
 fi
 
 ADB=${ADB:-adb}
@@ -55,12 +112,57 @@ pid_of() {
         awk -v pkg="$package" '$NF == pkg {print $2; exit}'
 }
 
+json_escape() {
+    local value=$1
+    value=${value//\\/\\\\}
+    value=${value//\"/\\\"}
+    value=${value//$'\n'/\\n}
+    value=${value//$'\r'/\\r}
+    value=${value//$'\t'/\\t}
+    printf '%s' "$value"
+}
+
+exit_code_for_result() {
+    case "${1:-}" in
+        1) echo 0 ;;
+        2) echo 10 ;;
+        3) echo 11 ;;
+        4) echo 12 ;;
+        5) echo 13 ;;
+        *) echo 14 ;;
+    esac
+}
+
+finish() {
+    local result=$1
+    local message=$2
+    local pid=${3:-}
+    local code
+    code=$(exit_code_for_result "$result")
+
+    if [ "$JSON_OUTPUT" = "1" ]; then
+        local result_json=null
+        local pid_json=null
+        if [ -n "$result" ]; then
+            result_json=$result
+        fi
+        if [ -n "$pid" ]; then
+            pid_json="\"$(json_escape "$pid")\""
+        fi
+        printf '{"result":%s,"code":%s,"message":"%s","pid":%s}\n' \
+            "$result_json" "$code" "$(json_escape "$message")" "$pid_json"
+    elif [ "$result" != "1" ]; then
+        echo "error: ${message} (result=${result:-none}, expected 1)" >&2
+    fi
+
+    exit "$code"
+}
+
 if [ "$SOURCE" = "-" ]; then
     JSON=$(cat)
 else
     if [ ! -f "$SOURCE" ]; then
-        echo "error: no such file: $SOURCE" >&2
-        exit 2
+        fail_usage "no such file: $SOURCE"
     fi
     JSON=$(cat "$SOURCE")
 fi
@@ -89,10 +191,13 @@ if [ "$COLD" = "1" ]; then
         -n "$PACKAGE/es.igarciadelamo.nfctest.NfcTestLaunchActivity" \
         --es tag_b64 "$B64" \
         --es id "$ID" 2>&1)
-    echo "$OUTPUT"
+
+    if [ "$JSON_OUTPUT" = "0" ]; then
+        echo "$OUTPUT"
+    fi
 
     LINE=""
-    DEADLINE=$(( $(date +%s) + 5 ))
+    DEADLINE=$(($(date +%s) + TIMEOUT))
     while [ "$(date +%s)" -lt "$DEADLINE" ]; do
         LINE=$("$ADB" logcat -d -s NfcTest 2>/dev/null | grep -F "cold id=$ID " | tail -1)
         if [ -n "$LINE" ]; then
@@ -102,20 +207,19 @@ if [ "$COLD" = "1" ]; then
     done
 
     AFTER=$(pid_of "$PACKAGE" || true)
-    echo "pid before=${BEFORE:-} after=${AFTER:-}"
+    if [ "$JSON_OUTPUT" = "0" ]; then
+        echo "pid before=${BEFORE:-} after=${AFTER:-}"
+    fi
 
     if [ -z "$LINE" ]; then
-        echo "error: no cold log line for id=$ID within 5s" >&2
-        exit 1
+        finish "" "no cold log line for id=$ID within ${TIMEOUT}s" "${AFTER:-$BEFORE}"
     fi
 
-    echo "$LINE"
-    RESULT=$(printf '%s' "$LINE" | sed -n 's/.*result=\(-\{0,1\}[0-9][0-9]*\).*/\1/p' | head -1)
-    if [ "$RESULT" != "1" ]; then
-        echo "error: cold result=${RESULT:-none} (expected 1)" >&2
-        exit 1
+    if [ "$JSON_OUTPUT" = "0" ]; then
+        echo "$LINE"
     fi
-    exit 0
+    RESULT=$(printf '%s' "$LINE" | sed -n 's/.*result=\(-\{0,1\}[0-9][0-9]*\).*/\1/p' | head -1)
+    finish "$RESULT" "$LINE" "${AFTER:-$BEFORE}"
 fi
 
 OUTPUT=$("$ADB" shell am broadcast \
@@ -125,10 +229,9 @@ OUTPUT=$("$ADB" shell am broadcast \
     --es tag_b64 "$B64" \
     --es mode "$MODE")
 
-echo "$OUTPUT"
+if [ "$JSON_OUTPUT" = "0" ]; then
+    echo "$OUTPUT"
+fi
 
 RESULT=$(printf '%s' "$OUTPUT" | sed -n 's/.*result=\(-\{0,1\}[0-9][0-9]*\).*/\1/p' | head -1)
-if [ "$RESULT" != "1" ]; then
-    echo "error: broadcast result=${RESULT:-none} (expected 1)" >&2
-    exit 1
-fi
+finish "$RESULT" "$OUTPUT" "$(pid_of "$PACKAGE" || true)"

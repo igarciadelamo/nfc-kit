@@ -118,8 +118,8 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 
 - JDK 17. This is the minimum and the version CI uses; newer JDKs work locally.
 - Android SDK with `compileSdk` 37 to build this repository.
-- AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34 and
-  36 images for the main matrix.
+- AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34, 35
+  and 36 images for the main matrix.
 
 The published `:nfc-reader` AAR merges the `NFC` permission and declares
 `android.hardware.nfc` with `required="false"`, so consumers do not declare them
@@ -134,8 +134,8 @@ library never forces NFC hardware filtering.
 | 26 | Verified (`minSdk`) | 2026-12-05, `compatGroupAndroidTest` |
 | 30 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
 | 34 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 35 | Verified | 2026-12-06, `:nfc-test:api35DebugAndroidTest` |
 | 36 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
-| 35 | Pending | Not run yet |
 
 The repository builds with `compileSdk` 37. The AARs declare `minCompileSdk` 30,
 so consumer apps can compile with API 30 or newer.
@@ -224,6 +224,19 @@ return `result=3`.
 | `4` | No reader. |
 | `5` | Unexpected error. |
 
+`scripts/nfc-tap.sh` maps each result to a distinct exit code, so CI can tell
+the failure apart without parsing text:
+
+| Exit | Result |
+| --- | --- |
+| `0` | `1` delivered |
+| `10` | `2` invalid tag |
+| `11` | `3` no destination |
+| `12` | `4` no reader |
+| `13` | `5` unexpected error |
+| `14` | no result or timeout |
+| `2` | usage error |
+
 For `implicit` and cold start, the destination activity needs the usual NFC
 intent filters. This is all a URL tag needs:
 
@@ -263,9 +276,20 @@ scripts/nfc-tap.sh --cold <package> scripts/examples/uri-text.json
 ```
 
 The script `force-stop`s the app, waits for the `cold id=<id> result=<code>`
-logcat line, prints `pid before=... after=...`, and exits non-zero unless the
-result is `1`. It honors `ANDROID_SERIAL`; pass `--keep-process` to skip the
-`force-stop` and launch into the running process instead.
+logcat line (20 seconds by default), prints `pid before=... after=...`, and
+exits non-zero unless the result is `1`. Set `NFC_TAP_TIMEOUT` or pass
+`--timeout <seconds>` to tune the wait on slow emulators. It honors
+`ANDROID_SERIAL`; pass `--keep-process` to skip the `force-stop` and launch into
+the running process instead.
+
+CI can use `--json` to get one object instead of the human-readable output:
+
+```bash
+scripts/nfc-tap.sh --cold --json --timeout 30 <package> scripts/examples/uri-text.json
+```
+
+The object contains `result` (the delivery code, or `null` on timeout), `code`
+(the shell exit code), `message` and `pid`.
 
 The activity is debug-only and guarded by `android.permission.DUMP`. The debug
 extra `--ez no_destination true` forces the "no destination" branch for testing.
@@ -351,14 +375,17 @@ This repository's sample runs the same idea against the packaged release APK in
 
 ## Verification
 
-CI runs the JVM tests, the debug/release builds, Android lint and the release guard:
+CI runs the JVM tests, the debug/release builds, Android lint and the release
+guard:
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest
 ./gradlew spotlessCheck
 ```
 
-The managed-device suites are **not** run in CI; run them locally:
+A separate **Device tests** workflow runs the instrumentation suites on API 34.
+It is triggered manually and on a weekly schedule; it is not a required check
+for pull requests. The full managed-device matrix still runs locally:
 
 ```bash
 ./gradlew assembleDebugAndroidTest
@@ -369,7 +396,8 @@ The managed-device suites are **not** run in CI; run them locally:
 ```
 
 `compatGroupAndroidTest` runs the library tests on API 26, the `minSdk` floor;
-`allDevicesGroupAndroidTest` runs the main matrix on API 30, 34 and 36.
+`allDevicesGroupAndroidTest` runs the main matrix on API 30, 34, 35 and 36.
+Use `:nfc-test:api35DebugAndroidTest` for the focused API 35 check.
 
 To check the published artifacts locally:
 
@@ -395,12 +423,13 @@ command, use the per-API task names:
 ./gradlew :nfc-test:api26DebugAndroidTest
 ./gradlew :nfc-test:api30DebugAndroidTest
 ./gradlew :nfc-test:api34DebugAndroidTest
+./gradlew :nfc-test:api35DebugAndroidTest
 ./gradlew :nfc-test:api36DebugAndroidTest
 ```
 
 The same pattern applies to `:nfc-reader`, `:sample` and `:sample-e2e`. The
 `compatGroupAndroidTest` alias runs API 26; `allDevicesGroupAndroidTest` runs
-API 30, 34 and 36.
+API 30, 34, 35 and 36.
 
 </details>
 
@@ -426,6 +455,7 @@ API 30, 34 and 36.
 
 | Document | Contents |
 | --- | --- |
+| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Device-test matrix, environment and last successful run. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow and lifecycle. |
 | [`docs/STEP2_RESULTS.md`](docs/STEP2_RESULTS.md) | Delivery and dispatch test results. |
 | [`docs/COLD_START_RESULTS.md`](docs/COLD_START_RESULTS.md) | Cold-start implementation and results. |

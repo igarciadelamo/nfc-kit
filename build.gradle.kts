@@ -29,10 +29,11 @@ subprojects {
         val api26 = device("api26", 26)
         val api30 = device("api30", 30)
         val api34 = device("api34", 34)
+        val api35 = device("api35", 35)
         val api36 = device("api36", 36)
 
         testOptions.managedDevices.groups.create("allDevices").targetDevices
-            .addAll(listOf(api30, api34, api36))
+            .addAll(listOf(api30, api34, api35, api36))
 
         // Compatibility floor, kept separate so the main matrix stays at 30+.
         testOptions.managedDevices.groups.create("compat").targetDevices
