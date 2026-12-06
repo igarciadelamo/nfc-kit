@@ -1,6 +1,6 @@
 # Spike results
 
-Run date: 2026-11-20.
+Run date: 2026-11-20 (API 26/30/34/36); API 35 added on 2026-12-06.
 Environment: macOS arm64, JDK 17.0.21.1, Gradle 9.9.2, AGP 9.5.1,
 `compileSdk`/`targetSdk` 37, GMD `Pixel 6` with AOSP images
 (`systemImageSource = "aosp"`).
@@ -43,6 +43,21 @@ AUTO nuance: it tries PARCEL, runs its self-check and only falls back to
 REFLECTION if PARCEL fails. On API 30 it was tested without hidden API: AUTO
 passed; the only 13 failures were the explicit REFLECTION tests.
 
+### API 35
+
+Run on 2026-12-06 on a GMD AOSP API 35 emulator:
+
+```bash
+./gradlew :nfc-test:api35DebugAndroidTest
+```
+
+Result: **46 tests, 0 failures, 14 skipped**. The skipped cases are the explicit
+REFLECTION strategy, which the default hidden API policy blocks. PARCEL and AUTO
+passed, including the Parcel layout diagnostic: 420 bytes and a byte-for-byte
+match against the platform round-trip. The same API 35 emulator also ran the
+reader, sample and cold-start suites (`:nfc-reader` 2, `:sample` 13,
+`:sample-e2e` 8 tests), all without failures.
+
 ## 2. Empirical layout comparison
 
 `ParcelLayoutDiagnosticTest` builds the Parcel by hand, decodes it with
@@ -54,12 +69,14 @@ byte-for-byte:
 | --- | --- | --- | --- |
 | 30 | 408 | OK, identical | OK, identical |
 | 34 | 420 | OK, identical | OK, identical |
+| 35 | 420 | OK, identical | NOT VERIFIED (hidden API blocked) |
 | 36 | 428 | OK, identical | OK, identical |
 
 Actual `createMockTag` signature observed with `getDeclaredMethods()`:
 
 - API 30: `(byte[], int[], Bundle[])`
 - API 34: `(byte[], int[], Bundle[], long)`
+- API 35: not observed (hidden API blocked)
 - API 36: `(byte[], int[], Bundle[], long)`
 
 There were no `Bundle` serialization differences: `marshall()` is identical in
@@ -108,6 +125,8 @@ the full content remains in logcat and in the result XML files).
   while the emulator booted. The clean comparison without the setting was not
   repeated on these two APIs because the GMD snapshot kept the value between
   runs: **NOT VERIFIED** whether the default blocks them.
+- **API 35, default policy**: REFLECTION was blocked; 14 tests were skipped.
+  PARCEL and AUTO passed, and the `Tag.createMockTag` contrast was skipped.
 
 Commands applied to each GMD emulator (from the host, during boot):
 
@@ -148,8 +167,8 @@ API 30); PARCEL requires nothing. That is why AUTO uses PARCEL first.
 **CONTINUE WITH LIMITATIONS.**
 
 - Building an `android.nfc.Tag` with NDEF that `Ndef.get(tag)` treats as real is
-  **viable on API 30, 34 and 36** using PARCEL, without hidden APIs. The layout
-  matches the framework byte-for-byte on all three APIs.
+  **viable on API 30, 34, 35 and 36** using PARCEL, without hidden APIs. The
+  layout matches the framework byte-for-byte on all four APIs.
 - REFLECTION is a functional fallback, but it **depends on relaxing hidden API**
   (`adb shell settings put global hidden_api_policy 1`). It should not be the
   primary strategy.
