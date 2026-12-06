@@ -1,6 +1,5 @@
 package es.igarciadelamo.nfctest
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.nfc.Tag
@@ -20,7 +19,7 @@ enum class DeliveryMode {
 }
 
 /** Result reported back to `am broadcast` through [android.content.BroadcastReceiver.setResult]. */
-data class DeliveryResult(val code: Int, val message: String)
+data class DeliveryResult(val code: Int, val message: String, val cause: Throwable? = null)
 
 /**
  * Delivers a fabricated Tag to the host app.
@@ -39,16 +38,13 @@ class TagDispatcher(
     fun dispatch(spec: TagSpec, mode: DeliveryMode): DeliveryResult {
         val tag = try {
             spec.toTag()
-        } catch (t: Throwable) {
-            return DeliveryResult(
-                CODE_UNEXPECTED,
-                "tag creation failed: ${t.javaClass.name}: ${t.message}",
-            )
+        } catch (e: Exception) {
+            return unexpectedFailure("tag creation failed", e)
         }
 
         val effective = when (mode) {
             DeliveryMode.AUTO -> when {
-                reader.isActive -> DeliveryMode.READER
+                reader.accepts(tag) -> DeliveryMode.READER
                 tracker.resumed != null -> DeliveryMode.FOREGROUND
                 else -> DeliveryMode.IMPLICIT
             }
@@ -65,10 +61,10 @@ class TagDispatcher(
         }
     }
 
-    private fun deliverToReader(tag: Tag): DeliveryResult = if (reader.deliver(tag)) {
-        DeliveryResult(CODE_DELIVERED, "dispatched via reader")
-    } else {
-        DeliveryResult(CODE_NO_READER, "no active reader mode")
+    private fun deliverToReader(tag: Tag): DeliveryResult = when (reader.deliverWithOutcome(tag)) {
+        ReaderDelivery.DELIVERED -> DeliveryResult(CODE_DELIVERED, "dispatched via reader")
+        ReaderDelivery.FILTERED -> DeliveryResult(CODE_NO_READER, "reader flags exclude this tag")
+        ReaderDelivery.NO_READER -> DeliveryResult(CODE_NO_READER, "no active reader mode")
     }
 
     private fun deliverToForeground(spec: TagSpec, tag: Tag): DeliveryResult {
@@ -82,11 +78,8 @@ class TagDispatcher(
         return try {
             activity.startActivity(intent)
             DeliveryResult(CODE_DELIVERED, "dispatched via foreground intent")
-        } catch (t: Throwable) {
-            DeliveryResult(
-                CODE_UNEXPECTED,
-                "foreground startActivity failed: ${t.javaClass.name}: ${t.message}",
-            )
+        } catch (e: Exception) {
+            unexpectedFailure("foreground startActivity failed", e)
         }
     }
 
@@ -116,24 +109,26 @@ class TagDispatcher(
                 CODE_DELIVERED,
                 "dispatched via implicit ${resolution.action.substringAfterLast('.')}",
             )
-        } catch (e: ActivityNotFoundException) {
-            DeliveryResult(
-                CODE_UNEXPECTED,
-                "implicit startActivity failed: ${e.javaClass.name}: ${e.message}",
-            )
-        } catch (e: SecurityException) {
-            DeliveryResult(
-                CODE_UNEXPECTED,
-                "implicit startActivity failed: ${e.javaClass.name}: ${e.message}",
-            )
+        } catch (e: Exception) {
+            unexpectedFailure("implicit startActivity failed", e)
         }
     }
 
     companion object {
         const val CODE_DELIVERED = 1
+
+        /** Malformed tag or request, including an unknown delivery mode. */
         const val CODE_INVALID_TAG = 2
         const val CODE_NO_DESTINATION = 3
+
+        /** No active reader mode, or its flags exclude the tag technology. */
         const val CODE_NO_READER = 4
         const val CODE_UNEXPECTED = 5
+
+        internal fun unexpectedFailure(prefix: String, e: Exception): DeliveryResult = DeliveryResult(
+            code = CODE_UNEXPECTED,
+            message = "$prefix: ${e.javaClass.name}: ${e.message}",
+            cause = e,
+        )
     }
 }

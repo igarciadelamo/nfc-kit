@@ -29,15 +29,15 @@ class NfcTestReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handle(context: Context, intent: Intent): Outcome {
+    internal fun handle(context: Context, intent: Intent): DeliveryResult {
         if (!NfcTestRuntime.install(context)) {
-            return Outcome(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
+            return DeliveryResult(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
         }
 
         val mode = DeliveryMode.from(intent.getStringExtra(EXTRA_MODE))
-            ?: return Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "unknown mode \"${intent.getStringExtra(EXTRA_MODE)}\" " +
+            ?: return DeliveryResult(
+                TagDispatcher.CODE_INVALID_TAG,
+                "invalid request: unknown mode \"${intent.getStringExtra(EXTRA_MODE)}\" " +
                     "(expected auto, reader, foreground or implicit)",
             )
 
@@ -45,7 +45,7 @@ class NfcTestReceiver : BroadcastReceiver() {
             intent.hasExtra(EXTRA_TAG) -> intent.getStringExtra(EXTRA_TAG)
             intent.hasExtra(EXTRA_TAG_B64) -> decodeBase64(intent.getStringExtra(EXTRA_TAG_B64))
             else -> null
-        } ?: return Outcome(
+        } ?: return DeliveryResult(
             TagDispatcher.CODE_INVALID_TAG,
             "missing tag extra (tag or tag_b64)",
         )
@@ -53,19 +53,14 @@ class NfcTestReceiver : BroadcastReceiver() {
         val spec = try {
             TagSpecParser.parse(json)
         } catch (e: TagSpecException) {
-            return Outcome(TagDispatcher.CODE_INVALID_TAG, e.message.orEmpty(), e)
+            return DeliveryResult(TagDispatcher.CODE_INVALID_TAG, e.message.orEmpty(), e)
         }
 
-        val result = try {
+        return try {
             NfcTestRuntime.dispatcher.dispatch(spec, mode)
-        } catch (t: Throwable) {
-            return Outcome(
-                TagDispatcher.CODE_UNEXPECTED,
-                "${t.javaClass.name}: ${t.message}",
-                t,
-            )
+        } catch (e: Exception) {
+            TagDispatcher.unexpectedFailure("dispatch failed", e)
         }
-        return Outcome(result.code, result.message)
     }
 
     private fun decodeBase64(raw: String?): String? {
@@ -76,8 +71,6 @@ class NfcTestReceiver : BroadcastReceiver() {
             null
         }
     }
-
-    private class Outcome(val code: Int, val message: String, val cause: Throwable? = null)
 
     companion object {
         const val ACTION_TAP = "es.igarciadelamo.nfctest.TAP"

@@ -203,10 +203,15 @@ stopped state still receives the broadcast.
 
 | Mode | Behaviour | Change in your app |
 | --- | --- | --- |
-| `auto` *(default)* | Reader if enabled, otherwise foreground, otherwise implicit. | Whatever the chosen path needs. |
-| `reader` | Delivers to the active reader-mode callback. | Read through `NfcReaders.get()` and call `enable()` / `disable()`. |
+| `auto` *(default)* | Reader if a registration accepts the tag technology, otherwise foreground, otherwise implicit. | Whatever the chosen path needs. |
+| `reader` | Delivers to the active reader-mode callback when its flags accept the tag technology. | Read through `NfcReaders.get()` and call `enable()` / `disable()`. |
 | `foreground` | Starts the resumed activity with the foreground-dispatch intent. | Handle the NFC intent in `onNewIntent()`. No new code. |
 | `implicit` | Starts an activity through the NDEF/TECH/TAG intent cascade. | Declare the intent filters. No code change. |
+
+Reader-mode flags are honoured: a fake NFC-A tag is only delivered when the
+registered flags include `FLAG_READER_NFC_A` (the default flags do). A callback
+registered only for NFC-B/F/V does not receive it; with `mode=reader` the request
+returns `result=4`, and `auto` falls back to foreground or implicit delivery.
 
 `foreground` delivers the NFC intent to the resumed activity; it does not call
 or verify `NfcAdapter.enableForegroundDispatch`. `auto` only checks whether
@@ -219,9 +224,9 @@ return `result=3`.
 | Result | Meaning |
 | --- | --- |
 | `1` | Delivered or launched. |
-| `2` | Invalid tag. |
+| `2` | Invalid tag or request (malformed JSON, missing extra, unknown mode). |
 | `3` | No destination. |
-| `4` | No reader. |
+| `4` | No active reader mode, or its flags exclude the tag technology. |
 | `5` | Unexpected error. |
 
 `scripts/nfc-tap.sh` maps each result to a distinct exit code, so CI can tell
@@ -230,9 +235,9 @@ the failure apart without parsing text:
 | Exit | Result |
 | --- | --- |
 | `0` | `1` delivered |
-| `10` | `2` invalid tag |
+| `10` | `2` invalid tag or request |
 | `11` | `3` no destination |
-| `12` | `4` no reader |
+| `12` | `4` no reader or tag filtered |
 | `13` | `5` unexpected error |
 | `14` | no result or timeout |
 | `2` | usage error |

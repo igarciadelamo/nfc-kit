@@ -1,7 +1,12 @@
 package es.igarciadelamo.nfctest
 
 import android.app.Activity
+import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.nfc.tech.NfcA
+import android.nfc.tech.NfcB
+import android.nfc.tech.NfcF
+import android.nfc.tech.NfcV
 import android.util.Log
 import es.igarciadelamo.nfcreader.EnableResult
 import es.igarciadelamo.nfcreader.NfcReader
@@ -10,12 +15,19 @@ import es.igarciadelamo.nfcreader.TagCallback
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+/** Outcome of an injected reader delivery. */
+internal enum class ReaderDelivery {
+    DELIVERED,
+    NO_READER,
+    FILTERED,
+}
+
 /**
  * Decorator around [RealNfcReader].
  *
  * It always reports [EnableResult.ENABLED] so a debug build keeps working on
  * devices without an NFC adapter, logs what the real reader actually said, and
- * remembers the callback so [deliver] can inject fake tags.
+ * remembers the callback and flags so [deliver] can inject fake tags.
  *
  * Injected callbacks run on a dedicated background thread, mirroring the binder
  * thread the platform uses for reader-mode callbacks.
@@ -27,7 +39,12 @@ class InjectableNfcReader(
     },
 ) : NfcReader {
 
-    private data class Registration(val activity: Activity, val callback: TagCallback)
+    private data class Registration(val activity: Activity, val callback: TagCallback, val flags: Int) {
+        fun accepts(tag: Tag): Boolean {
+            val techFlags = tag.techList.mapNotNull(::techFlagFor).fold(0) { acc, flag -> acc or flag }
+            return techFlags != 0 && (flags and techFlags) != 0
+        }
+    }
 
     @Volatile
     private var registration: Registration? = null
@@ -36,15 +53,21 @@ class InjectableNfcReader(
     val isActive: Boolean
         get() = registration?.let { !it.activity.isDestroyed } ?: false
 
+    /** True when the active registration accepts the tag's technology. */
+    internal fun accepts(tag: Tag): Boolean {
+        val current = registration ?: return false
+        return !current.activity.isDestroyed && current.accepts(tag)
+    }
+
     override fun enable(activity: Activity, callback: TagCallback, flags: Int): EnableResult {
         val realResult = try {
             real.enable(activity, callback, flags)
-        } catch (t: Throwable) {
-            Log.w(TAG, "real reader enable failed: ${t.javaClass.name}: ${t.message}", t)
+        } catch (e: Exception) {
+            Log.w(TAG, "real reader enable failed: ${e.javaClass.name}: ${e.message}", e)
             EnableResult.NO_ADAPTER
         }
-        registration = Registration(activity, callback)
-        Log.i(TAG, "reader enabled (real=$realResult, injection=ENABLED)")
+        registration = Registration(activity, callback, flags)
+        Log.i(TAG, "reader enabled (real=$realResult, injection=ENABLED, flags=$flags)")
         return EnableResult.ENABLED
     }
 
@@ -53,21 +76,35 @@ class InjectableNfcReader(
         if (cleared != null) registration = null
         try {
             real.disable(activity)
-        } catch (t: Throwable) {
-            Log.w(TAG, "real reader disable failed: ${t.javaClass.name}: ${t.message}", t)
+        } catch (e: Exception) {
+            Log.w(TAG, "real reader disable failed: ${e.javaClass.name}: ${e.message}", e)
         }
         Log.i(TAG, "reader disabled (was registered=${cleared != null})")
     }
 
     /** Fires the registered callback on the binder-like thread. */
-    fun deliver(tag: Tag): Boolean {
-        val current = registration ?: return false
+    fun deliver(tag: Tag): Boolean = deliverWithOutcome(tag) == ReaderDelivery.DELIVERED
+
+    internal fun deliverWithOutcome(tag: Tag): ReaderDelivery {
+        val current = registration ?: return ReaderDelivery.NO_READER
         if (current.activity.isDestroyed) {
             registration = null
-            return false
+            return ReaderDelivery.NO_READER
         }
-        executor.execute { current.callback.onTagDiscovered(tag) }
-        return true
+        if (!current.accepts(tag)) {
+            Log.i(TAG, "reader flags=${current.flags} do not accept techList=${tag.techList.joinToString()}")
+            return ReaderDelivery.FILTERED
+        }
+
+        executor.execute {
+            val active = registration
+            if (active !== current || active.activity.isDestroyed) {
+                Log.i(TAG, "dropping tag: reader registration changed before delivery")
+                return@execute
+            }
+            current.callback.onTagDiscovered(tag)
+        }
+        return ReaderDelivery.DELIVERED
     }
 
     fun onActivityDestroyed(activity: Activity) {
@@ -78,4 +115,12 @@ class InjectableNfcReader(
         const val TAG = NfcTestRuntime.LOG_TAG
         const val BINDER_THREAD = "NfcTest-binder"
     }
+}
+
+private fun techFlagFor(tech: String): Int? = when (tech) {
+    NfcA::class.java.name -> NfcAdapter.FLAG_READER_NFC_A
+    NfcB::class.java.name -> NfcAdapter.FLAG_READER_NFC_B
+    NfcF::class.java.name -> NfcAdapter.FLAG_READER_NFC_F
+    NfcV::class.java.name -> NfcAdapter.FLAG_READER_NFC_V
+    else -> null
 }
