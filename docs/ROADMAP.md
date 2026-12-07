@@ -17,7 +17,7 @@ questions have one answer.
 2. Add the release workflow, publishing metadata and tooling polish (Block F).
 3. Prepare launch assets and presentation (Block G).
 4. Re-run the device matrix and publish `0.4.0` with the final release checklist
-   in [AGENT_PROMPT_0.4.0.md](AGENT_PROMPT_0.4.0.md).
+   in [CONTRIBUTING.md](../CONTRIBUTING.md#release-process).
 
 The release itself is stopped until every block is merged and the full
 verification passes. See [VERIFICATION.md](VERIFICATION.md).

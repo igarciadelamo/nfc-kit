@@ -2,8 +2,7 @@
 
 This file is the current device/JVM verification matrix. Update it after a
 managed-device or device-workflow run, and never claim an API level that was not
-actually executed. Historical engineering notes live in
-[`docs/internals/`](internals/).
+actually executed. Older engineering notes are preserved in git history.
 
 ## Environment
 
@@ -131,9 +130,8 @@ authoritative full-API verification.
 | 2026-12-07 | Post-launch C2, API 35 | `:nfc-test` 46 (14 skipped), `:sample` 14, `:sample-e2e` 8 |
 | 2026-12-07 | Block D, API 35 | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8 |
 
-Historical engineering notes:
+Current technical references:
 
-- [Spike results](internals/SPIKE_RESULTS.md)
-- [Step 2 results](internals/STEP2_RESULTS.md)
-- [Cold-start results](internals/COLD_START_RESULTS.md)
-- [Parcel layouts](PARCEL_LAYOUTS.md) (current reference)
+- [Parcel layouts](PARCEL_LAYOUTS.md)
+- [Architecture](ARCHITECTURE.md)
+- [Troubleshooting](TROUBLESHOOTING.md)
