@@ -13,12 +13,26 @@ and this project adheres to a `0.x` versioning policy:
 
 ## [Unreleased]
 
+### Added
+
+- `ACTION_TECH_DISCOVERED` resolution now evaluates the activity's
+  `meta-data` tech-list XML: a tag matches when it contains every technology in
+  at least one `<tech-list>`.
+
 ### Changed
 
 - `:nfc-test` now honours the reader-mode technology flags registered with
   `enable()`. A fake NFC-A tag is only delivered to a callback whose flags
   accept NFC-A; a filtered `mode=reader` request returns result code `4`, and
-  `auto` falls back to foreground or implicit delivery.
+  `auto` falls back to an intent.
+- Intent resolution uses `MATCH_DEFAULT_ONLY`, so activities without
+  `CATEGORY_DEFAULT` are ignored.
+- `foreground` preserves the action selected by the payload: `NDEF_DISCOVERED`
+  for URI/MIME and `TAG_DISCOVERED` for text-only tags.
+- `auto` prefers `implicit` when a manifest filter matches before falling back to
+  the foreground activity.
+- Tag specs reject unknown keys and a non-boolean `readOnly` with result code
+  `2` and a message naming the offending key.
 - An unknown `mode` is reported as an invalid request (result code `2`) instead
   of an unexpected error (`5`).
 - Reader delivery re-checks the registration and Activity state on the binder

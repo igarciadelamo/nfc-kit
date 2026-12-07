@@ -75,7 +75,8 @@ lifecycle it already implements. No test-only branches in your app.
 > module with that name.
 
 - **Reader mode, foreground dispatch and cold start** — pick the path you want to test.
-- **Automatic delivery** — `auto` mode uses the reader when enabled, falls back to an intent.
+- **Automatic delivery** — `auto` uses the reader when its flags accept the tag,
+  then a matching intent filter, then the foreground activity.
 - **Declarative tags** — describe UID and NDEF records in a small JSON file.
 - **Debug-only** — the injection module never ships in release builds.
 - **Verified locally** — instrumented suites run on the managed devices listed
@@ -203,20 +204,23 @@ stopped state still receives the broadcast.
 
 | Mode | Behaviour | Change in your app |
 | --- | --- | --- |
-| `auto` *(default)* | Reader if a registration accepts the tag technology, otherwise foreground, otherwise implicit. | Whatever the chosen path needs. |
+| `auto` *(default)* | Reader if a registration accepts the tag technology, otherwise implicit if a manifest filter matches, otherwise foreground. | Whatever the chosen path needs. |
 | `reader` | Delivers to the active reader-mode callback when its flags accept the tag technology. | Read through `NfcReaders.get()` and call `enable()` / `disable()`. |
-| `foreground` | Starts the resumed activity with the foreground-dispatch intent. | Handle the NFC intent in `onNewIntent()`. No new code. |
+| `foreground` | Starts the resumed activity with the NFC intent. Does not verify `enableForegroundDispatch`. | Handle the NFC intent in `onNewIntent()`. No new code. |
 | `implicit` | Starts an activity through the NDEF/TECH/TAG intent cascade. | Declare the intent filters. No code change. |
 
 Reader-mode flags are honoured: a fake NFC-A tag is only delivered when the
 registered flags include `FLAG_READER_NFC_A` (the default flags do). A callback
 registered only for NFC-B/F/V does not receive it; with `mode=reader` the request
-returns `result=4`, and `auto` falls back to foreground or implicit delivery.
+returns `result=4`, and `auto` falls back to an intent.
 
 `foreground` delivers the NFC intent to the resumed activity; it does not call
-or verify `NfcAdapter.enableForegroundDispatch`. `auto` only checks whether
-reader mode is registered; it cannot detect foreground dispatch, so when reader
-mode is off it falls back to the resumed activity and then to implicit delivery.
+or verify `NfcAdapter.enableForegroundDispatch`. A green foreground test proves
+the Activity handles the intent, not that dispatch is configured; use `implicit`
+or `reader` when the test must prove dispatch configuration. `auto` uses reader
+mode when its flags accept the tag, prefers `implicit` when a manifest filter
+matches, and falls back to `foreground` when no filter matches but an Activity
+is resumed.
 
 `foreground` and `implicit` require a foreground activity; without one they
 return `result=3`.
@@ -265,8 +269,9 @@ intent filters. This is all a URL tag needs:
 `foreground` does not use these filters: it delivers to the resumed activity, so
 handle the intent in `onNewIntent()`. `implicit` and cold start resolve
 NDEF → TECH → TAG against them. A `TECH_DISCOVERED` filter also needs a
-`meta-data` tech list, which is not evaluated yet (see
-[Known limitations](#known-limitations)).
+`meta-data` tech list; the resolver matches a tag when it contains every
+technology in at least one `<tech-list>`. Malformed or missing meta-data is
+skipped and resolution falls through to `TAG_DISCOVERED`.
 
 ## Cold start
 
@@ -445,8 +450,12 @@ API 30, 34, 35 and 36.
 - **No NDEF I/O.** The injected `Tag` carries discovery metadata (`id`,
   `techList`, `cachedNdefMessage`) but has no `INfcTag`, so `connect()`,
   `readNdefMessage()` and `writeNdefMessage()` fail.
-- **Tech-list XML is not evaluated.** `ACTION_TECH_DISCOVERED` resolves by action
-  only; the `meta-data` tech lists are ignored.
+- **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
+  loaded or parsed, the activity is skipped and resolution falls through to
+  `TAG_DISCOVERED`.
+- **Foreground dispatch is not verified.** `foreground` starts the resumed
+  activity with the NFC intent; it cannot prove that the app called
+  `enableForegroundDispatch`.
 - **`singleTask` is not verified.** Foreground dispatch is tested with
   `singleTop`; a `singleTask` destination has not been verified.
 - **`getReferrer()` differs.** A cold-start destination sees the app itself as

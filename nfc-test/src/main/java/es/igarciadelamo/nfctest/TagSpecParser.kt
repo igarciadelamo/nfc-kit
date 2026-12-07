@@ -20,6 +20,14 @@ object TagSpecParser {
     private val UID_PATTERN = Regex("^[0-9a-fA-F]+$")
     private val VALID_UID_BYTES = setOf(4, 7, 10)
 
+    private val ROOT_KEYS = setOf("uid", "readOnly", "records")
+    private val RECORD_KEYS = mapOf(
+        "uri" to setOf("type", "value"),
+        "text" to setOf("type", "lang", "value"),
+        "mime" to setOf("type", "mime", "valueBase64"),
+        "external" to setOf("type", "domain", "typeName", "valueBase64"),
+    )
+
     fun parse(json: String): TagSpec {
         val root = try {
             JSONObject(json)
@@ -27,8 +35,9 @@ object TagSpecParser {
             throw TagSpecException("invalid JSON: ${e.message}", e)
         }
 
+        rejectUnknownKeys(root, ROOT_KEYS, "spec")
+        val readOnly = parseReadOnly(root)
         val uid = parseUid(root.optString("uid").takeIf { it.isNotEmpty() })
-        val readOnly = root.optBoolean("readOnly", false)
         val records = parseRecords(
             root.optJSONArray("records") ?: throw TagSpecException(
                 "records is required and must be a non-empty array",
@@ -76,7 +85,13 @@ object TagSpecParser {
 
     private fun parseRecord(index: Int, record: JSONObject): TagRecord {
         val prefix = "record $index"
-        return when (val type = record.optString("type", "")) {
+        val type = record.optString("type", "")
+        val allowedKeys = RECORD_KEYS[type]
+            ?: throw TagSpecException(
+                "$prefix: unknown type \"$type\" (expected uri, text, mime or external)",
+            )
+        rejectUnknownKeys(record, allowedKeys, "$prefix ($type)")
+        return when (type) {
             "uri" -> {
                 val value = requireString(record, "value", prefix)
                 val uri = try {
@@ -111,10 +126,40 @@ object TagSpecParser {
                 valueBase64 = requireBase64(record, prefix),
             )
 
+            else -> error("unreachable record type $type")
+        }
+    }
+
+    private fun rejectUnknownKeys(obj: JSONObject, allowed: Set<String>, prefix: String) {
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            if (key !in allowed) {
+                throw TagSpecException(
+                    "$prefix: unknown key \"$key\" (expected ${allowed.joinToString(", ")})",
+                )
+            }
+        }
+    }
+
+    private fun parseReadOnly(root: JSONObject): Boolean {
+        if (!root.has("readOnly")) return false
+        return when (val value = root.opt("readOnly")) {
+            is Boolean -> value
+
             else -> throw TagSpecException(
-                "$prefix: unknown type \"$type\" (expected uri, text, mime or external)",
+                "readOnly must be a boolean, got ${describe(value)}",
             )
         }
+    }
+
+    private fun describe(value: Any?): String = when {
+        value == null || value === JSONObject.NULL -> "null"
+        value is String -> "string \"$value\""
+        value is Number -> "number $value"
+        value is JSONObject -> "object"
+        value is JSONArray -> "array"
+        else -> value.javaClass.simpleName
     }
 
     private fun requireString(record: JSONObject, key: String, prefix: String): String {

@@ -56,6 +56,17 @@ class NfcTestReceiverTest {
         assertTrue(result.message.contains("invalid JSON"))
     }
 
+    @Test
+    fun unknownSpecKeyIsInvalid() {
+        val receiver = NfcTestReceiver()
+        val tag = """{"uid":"01020304","readonly":true,"records":[{"type":"text","value":"x"}]}"""
+
+        val result = receiver.handle(application, intent(mode = "auto", tag = tag))
+
+        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertTrue(result.message.contains("unknown key \"readonly\""))
+    }
+
     private fun intent(mode: String, tag: String? = null): Intent = Intent(NfcTestReceiver.ACTION_TAP).apply {
         putExtra(NfcTestReceiver.EXTRA_MODE, mode)
         if (tag != null) putExtra(NfcTestReceiver.EXTRA_TAG, tag)

@@ -37,6 +37,10 @@ byte-for-byte match between the hand-written layout and the platform
 `Tag.createMockTag` on that image. PARCEL and AUTO passed. The same API 35
 emulator ran the reader, sample and cold-start suites without failures.
 
+Post-launch C2 re-ran the intent suites on API 35 on **2026-12-07**:
+`:nfc-test` 46 (14 skipped), `:sample` 14 and `:sample-e2e` 8 tests, all without
+failures. The sample suite now includes the `auto` text-only fallback case.
+
 ## Commands
 
 ```bash

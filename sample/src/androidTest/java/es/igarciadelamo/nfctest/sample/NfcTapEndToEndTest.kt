@@ -169,12 +169,21 @@ class NfcTapEndToEndTest {
     }
 
     @Test
-    fun autoUsesForegroundWhenOnlyIntentActivityIsUp() {
+    fun autoUsesImplicitWhenIntentActivityIsUp() {
         launch(IntentActivity::class.java)
 
         assertEquals(1, broadcast(URI_TEXT, "auto").code)
         val delivery = await { it.source == "intent" }
         assertEquals(NfcAdapter.ACTION_NDEF_DISCOVERED, delivery.action)
+    }
+
+    @Test
+    fun autoTextUsesTagDiscoveredFallback() {
+        launch(IntentActivity::class.java)
+
+        assertEquals(1, broadcast(TEXT_ONLY, "auto").code)
+        val delivery = await { it.source == "intent" }
+        assertEquals(NfcAdapter.ACTION_TAG_DISCOVERED, delivery.action)
     }
 
     // 6. errors ---------------------------------------------------------------
