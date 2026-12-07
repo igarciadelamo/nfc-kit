@@ -35,12 +35,10 @@ vulnerability reporting:
 
 <https://github.com/igarciadelamo/nfc-kit/security/advisories/new>
 
-If you cannot use GitHub, email **isidro.garcia@gmail.com** with:
-
-- the affected version or commit;
-- a description of the issue and its impact;
-- reproduction steps or a minimal proof of concept;
-- any suggested fix or mitigation.
+If you cannot use GitHub's private reporting, open a minimal public issue that
+asks for a private channel. Do not include vulnerability details, reproduction
+steps or a proof of concept in the public issue; the maintainer will arrange a
+private follow-up through GitHub.
 
 You will receive an acknowledgement as soon as possible, normally within seven
 days. Please allow time for a fix and a release before disclosing the issue
