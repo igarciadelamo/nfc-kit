@@ -193,6 +193,47 @@ class InjectableNfcReaderTest {
     }
 
     @Test
+    fun forcedNoAdapterDoesNotRegisterOrEnableTheRealReader() {
+        reader.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
+
+        val result = reader.enable(activity, TagCallback { })
+
+        assertEquals(EnableResult.NO_ADAPTER, result)
+        assertFalse(reader.isActive)
+        assertFalse("the real reader must not stay enabled for a forced failure", realReader.enabled)
+    }
+
+    @Test
+    fun forcedNfcDisabledDoesNotRegister() {
+        reader.overrideNextEnableResult(EnableOverride.NFC_DISABLED)
+
+        val result = reader.enable(activity, TagCallback { })
+
+        assertEquals(EnableResult.NFC_DISABLED, result)
+        assertFalse(reader.isActive)
+    }
+
+    @Test
+    fun passthroughReturnsTheRealResult() {
+        realReader.result = EnableResult.NFC_DISABLED
+        reader.overrideNextEnableResult(EnableOverride.PASSTHROUGH)
+
+        val result = reader.enable(activity, TagCallback { })
+
+        assertEquals(EnableResult.NFC_DISABLED, result)
+        assertFalse(reader.isActive)
+    }
+
+    @Test
+    fun enableOverrideAppliesOnce() {
+        reader.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
+
+        assertEquals(EnableResult.NO_ADAPTER, reader.enable(activity, TagCallback { }))
+        assertEquals(EnableResult.ENABLED, reader.enable(activity, TagCallback { }))
+        assertTrue(reader.isActive)
+    }
+
+    @Test
     fun disableSurvivesARealReaderFailure() {
         reader.enable(activity, TagCallback { })
         realReader.failure = IllegalStateException("no NFC service")
@@ -230,6 +271,7 @@ class InjectableNfcReaderTest {
         var failure: RuntimeException? = null
         var error: Error? = null
         var enabled = false
+        var result: EnableResult = EnableResult.ENABLED
         var lastActivity: Activity? = null
         var lastFlags: Int? = null
 
@@ -239,7 +281,7 @@ class InjectableNfcReaderTest {
             enabled = true
             lastActivity = activity
             lastFlags = flags
-            return EnableResult.ENABLED
+            return result
         }
 
         override fun disable(activity: Activity) {

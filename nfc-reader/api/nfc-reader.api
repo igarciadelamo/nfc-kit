@@ -1,0 +1,45 @@
+public final class es/igarciadelamo/nfcreader/EnableResult : java/lang/Enum {
+	public static final field ENABLED Les/igarciadelamo/nfcreader/EnableResult;
+	public static final field ERROR Les/igarciadelamo/nfcreader/EnableResult;
+	public static final field NFC_DISABLED Les/igarciadelamo/nfcreader/EnableResult;
+	public static final field NO_ADAPTER Les/igarciadelamo/nfcreader/EnableResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/igarciadelamo/nfcreader/EnableResult;
+	public static fun values ()[Les/igarciadelamo/nfcreader/EnableResult;
+}
+
+public abstract interface class es/igarciadelamo/nfcreader/NfcReader {
+	public static final field Companion Les/igarciadelamo/nfcreader/NfcReader$Companion;
+	public static final field DEFAULT_FLAGS I
+	public abstract fun disable (Landroid/app/Activity;)V
+	public abstract fun enable (Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;I)Les/igarciadelamo/nfcreader/EnableResult;
+	public static fun enable (Les/igarciadelamo/nfcreader/NfcReader;Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;)Les/igarciadelamo/nfcreader/EnableResult;
+	public static synthetic fun enable$default (Les/igarciadelamo/nfcreader/NfcReader;Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;IILjava/lang/Object;)Les/igarciadelamo/nfcreader/EnableResult;
+}
+
+public final class es/igarciadelamo/nfcreader/NfcReader$Companion {
+	public static final field DEFAULT_FLAGS I
+	public final fun enable (Les/igarciadelamo/nfcreader/NfcReader;Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;)Les/igarciadelamo/nfcreader/EnableResult;
+}
+
+public final class es/igarciadelamo/nfcreader/NfcReader$DefaultImpls {
+	public static synthetic fun enable$default (Les/igarciadelamo/nfcreader/NfcReader;Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;IILjava/lang/Object;)Les/igarciadelamo/nfcreader/EnableResult;
+}
+
+public final class es/igarciadelamo/nfcreader/NfcReaders {
+	public static final field INSTANCE Les/igarciadelamo/nfcreader/NfcReaders;
+	public final fun get ()Les/igarciadelamo/nfcreader/NfcReader;
+	public final fun getFactory ()Lkotlin/jvm/functions/Function0;
+	public final fun setFactory (Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class es/igarciadelamo/nfcreader/RealNfcReader : es/igarciadelamo/nfcreader/NfcReader {
+	public fun <init> ()V
+	public fun disable (Landroid/app/Activity;)V
+	public fun enable (Landroid/app/Activity;Les/igarciadelamo/nfcreader/TagCallback;I)Les/igarciadelamo/nfcreader/EnableResult;
+}
+
+public abstract interface class es/igarciadelamo/nfcreader/TagCallback {
+	public abstract fun onTagDiscovered (Landroid/nfc/Tag;)V
+}
+

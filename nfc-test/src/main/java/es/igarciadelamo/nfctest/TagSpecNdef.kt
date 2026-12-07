@@ -6,7 +6,7 @@ import android.nfc.Tag
 import java.util.Base64
 
 /** Builds the real NDEF payload for a [TagSpec]. */
-fun TagSpec.toNdefMessage(): NdefMessage = NdefMessage(records.map { it.toNdefRecord() }.toTypedArray())
+public fun TagSpec.toNdefMessage(): NdefMessage = NdefMessage(records.map { it.toNdefRecord() }.toTypedArray())
 
 private fun TagRecord.toNdefRecord(): NdefRecord = when (this) {
     is TagRecord.Uri -> NdefRecord.createUri(value)
@@ -17,8 +17,13 @@ private fun TagRecord.toNdefRecord(): NdefRecord = when (this) {
 
 private fun decode(valueBase64: String): ByteArray = Base64.getDecoder().decode(valueBase64)
 
-/** Fabricates the tag, using the cheapest strategy that self-checks. */
-fun TagSpec.toTag(): Tag = TagFactory.create(
+/**
+ * Fabricates the tag, using the cheapest [TagStrategy] that self-checks.
+ *
+ * @throws IllegalArgumentException if the UID length or an NDEF record is invalid.
+ * @throws IllegalStateException if no strategy can produce a valid tag on this device.
+ */
+public fun TagSpec.toTag(): Tag = TagFactory.create(
     uid = uid,
     ndef = toNdefMessage(),
     readOnly = readOnly,

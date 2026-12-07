@@ -11,6 +11,10 @@
     <string name="state_label">STATUS</string>
     <string name="state_waiting">Waiting for a tag…</string>
     <string name="state_received">Tag received!</string>
+    <string name="state_nfc_disabled">NFC is turned off</string>
+    <string name="state_no_adapter">No NFC adapter</string>
+    <string name="state_nfc_error">NFC unavailable</string>
+    <string name="nfc_unavailable_hint">enable() returned %1$s</string>
     <string name="delivery_label">LAST DELIVERY</string>
     <string name="delivery_hint">Nothing received yet · send a tag with scripts/nfc-tap.sh</string>
 

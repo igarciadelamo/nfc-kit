@@ -23,7 +23,7 @@ import org.xmlpull.v1.XmlPullParser
  * next action.
  */
 @Suppress("DEPRECATION")
-class NfcIntentResolver(private val context: Context) {
+internal class NfcIntentResolver(private val context: Context) {
 
     data class Resolution(val action: String, val intent: Intent)
 

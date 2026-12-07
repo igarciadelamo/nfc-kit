@@ -23,6 +23,7 @@
             tools:ignore="ProtectedPermissions">
             <intent-filter>
                 <action android:name="es.igarciadelamo.nfctest.TAP" />
+                <action android:name="es.igarciadelamo.nfctest.ENABLE_RESULT" />
             </intent-filter>
         </receiver>
 

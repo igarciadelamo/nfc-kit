@@ -54,7 +54,7 @@ class TagDispatcherTest {
 
         val result = dispatcher.dispatch(spec, DeliveryMode.READER)
 
-        assertEquals(TagDispatcher.CODE_NO_READER, result.code)
+        assertEquals(DeliveryResult.CODE_NO_READER, result.code)
         assertTrue(result.message.contains("exclude"))
     }
 
@@ -65,7 +65,7 @@ class TagDispatcherTest {
 
         val result = dispatcher.dispatch(spec, DeliveryMode.AUTO)
 
-        assertEquals(TagDispatcher.CODE_DELIVERED, result.code)
+        assertEquals(DeliveryResult.CODE_DELIVERED, result.code)
         assertTrue(result.message.contains("foreground"))
     }
 
@@ -76,7 +76,7 @@ class TagDispatcherTest {
 
         val result = dispatcher.dispatch(spec, DeliveryMode.AUTO)
 
-        assertEquals(TagDispatcher.CODE_DELIVERED, result.code)
+        assertEquals(DeliveryResult.CODE_DELIVERED, result.code)
         assertTrue(result.message.contains("reader"))
         assertTrue("reader callback did not run", latch.await(2, TimeUnit.SECONDS))
     }
@@ -87,7 +87,7 @@ class TagDispatcherTest {
 
         val result = dispatcher.dispatch(textSpec, DeliveryMode.FOREGROUND)
 
-        assertEquals(TagDispatcher.CODE_DELIVERED, result.code)
+        assertEquals(DeliveryResult.CODE_DELIVERED, result.code)
         val started = shadowOf(activity).nextStartedActivity
         assertEquals(NfcAdapter.ACTION_TAG_DISCOVERED, started.action)
         assertNull(started.data)

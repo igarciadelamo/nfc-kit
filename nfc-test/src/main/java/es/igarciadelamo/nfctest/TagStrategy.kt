@@ -7,4 +7,4 @@ package es.igarciadelamo.nfctest
  * - [REFLECTION]: hidden `Tag.createMockTag` static factory.
  * - [AUTO]: try [PARCEL], self-check, then fall back to [REFLECTION].
  */
-enum class TagStrategy { PARCEL, REFLECTION, AUTO }
+public enum class TagStrategy { PARCEL, REFLECTION, AUTO }

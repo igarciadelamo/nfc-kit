@@ -8,15 +8,18 @@ import android.net.Uri
 /**
  * Installs the debug runtime at process start without touching the host app's
  * source: registers the Activity tracker and replaces NfcReaders.factory.
+ *
+ * Declared with `initOrder=1000` and `exported=false` in the manifest. It runs
+ * in the app's default process only; see `docs/ARCHITECTURE.md`.
  */
-class NfcTestInitProvider : ContentProvider() {
+public class NfcTestInitProvider : ContentProvider() {
 
-    override fun onCreate(): Boolean {
+    public override fun onCreate(): Boolean {
         context?.let { NfcTestRuntime.install(it) }
         return true
     }
 
-    override fun query(
+    public override fun query(
         uri: Uri,
         projection: Array<out String>?,
         selection: String?,
@@ -24,12 +27,16 @@ class NfcTestInitProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? = null
 
-    override fun getType(uri: Uri): String? = null
+    public override fun getType(uri: Uri): String? = null
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    public override fun insert(uri: Uri, values: ContentValues?): Uri? = null
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
+    public override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
-    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
-        0
+    public override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+    ): Int = 0
 }

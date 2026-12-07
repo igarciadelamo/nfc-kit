@@ -18,7 +18,7 @@ import java.lang.reflect.Modifier
  * No NFC hardware or NFC service is involved: the Tag is either decoded from a
  * hand-written Parcel or produced by the hidden `Tag.createMockTag` factory.
  */
-object TagFactory {
+public object TagFactory {
 
     // TagTechnology.NFC_A / TagTechnology.NDEF are public API, but their constants
     // are @hide. Values inlined from AOSP android.nfc.tech.TagTechnology
@@ -54,7 +54,7 @@ object TagFactory {
      * @throws IllegalStateException if [TagStrategy.AUTO] cannot produce a valid tag.
      */
     @JvmStatic
-    fun create(
+    public fun create(
         uid: ByteArray,
         ndef: NdefMessage,
         readOnly: Boolean = false,
