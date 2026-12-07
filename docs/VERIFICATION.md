@@ -19,18 +19,18 @@ the libraries target Java 17 and `minSdk 26`.
 
 | Target | Command | Last successful run | Result |
 | --- | --- | --- | --- |
-| JVM | `./gradlew testDebugUnitTest` | 2026-12-07, `4f0b84c` | `:nfc-test` 83, `:nfc-reader` 2; 0 failures |
+| JVM | `./gradlew testDebugUnitTest` | 2026-12-07, `9411846` | `:nfc-test` 86, `:nfc-reader` 2; 0 failures |
 | API 26 | `:nfc-test:compatGroupAndroidTest` | 2026-11-25 | 46/46 passed |
 | API 30 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
 | API 34 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
-| API 35 | `:nfc-reader:api35DebugAndroidTest`, `:nfc-test:api35DebugAndroidTest`, `:sample:api35DebugAndroidTest`, `:sample-e2e:api35DebugAndroidTest` | 2026-12-07, `4f0b84c` | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8; 0 failures |
+| API 35 | `:nfc-reader:api35DebugAndroidTest`, `:nfc-test:api35DebugAndroidTest`, `:sample:api35DebugAndroidTest`, `:sample-e2e:api35DebugAndroidTest` | 2026-12-07, `02e7fed` | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8; 0 failures |
 | API 36 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
-| CI device workflow | API 34 connected suites | 2026-12-06, [run 47585280780](https://github.com/igarciadelamo/nfc-kit/actions/runs/47585280780) | All four modules passed in 6m 29s |
+| CI device workflow | API 34 connected suites | 2026-12-07, [run 47855098012](https://github.com/igarciadelamo/nfc-kit/actions/runs/47855098012) | All four modules passed in 8m 18s |
 
 The API 30/34/36 rows are the last recorded runs for those APIs; they predate
-the Block D tests. The API 35 row was run on the Block D branch before merge and
-is the current reference. The API 35 run used the local GMD device definition
-added in Block B.
+the Block D tests. The API 35 row is the current reference and was run on the
+0.4.0 release branch (`02e7fed`). The API 35 run used the local GMD device
+definition added in Block B.
 
 On API 35, `ParcelLayoutDiagnosticTest` reported **420 bytes** and a
 byte-for-byte match between the hand-written layout and the platform
@@ -85,10 +85,10 @@ cases are skipped rather than failed.
 **`apiCheck`**, debug and release builds, lint and the sample release guard. It
 does not run device tests.
 
-The **Release** workflow runs on `v*` tags and is validated by `actionlint` plus
-local dry-runs of its scripts; it has not been executed in this repository until
-the next tag. The **API docs** workflow is manual and needs GitHub Pages enabled
-with "GitHub Actions" as the source.
+The **Release** workflow runs on `v*` tags. It executed successfully for
+`v0.4.0` ([run 47859468124](https://github.com/igarciadelamo/nfc-kit/actions/runs/47859468124)).
+The **API docs** workflow is manual and needs GitHub Pages enabled with
+"GitHub Actions" as the source.
 
 ## CI device workflow
 
@@ -102,9 +102,29 @@ workflow runs:
 - `:sample:connectedDebugAndroidTest`
 - `:sample-e2e:connectedDebugAndroidTest`
 
-The first successful run of this workflow was on **2026-12-06**, API 34, 6m 29s,
-all four modules connected and passed. The local GMD matrix above remains the
-authoritative full-API verification.
+The workflow passed for the `0.4.0` release on **2026-12-07** (API 34,
+[run 47855098012](https://github.com/igarciadelamo/nfc-kit/actions/runs/47855098012),
+8m 18s); the first successful run was on 2026-12-06. The local GMD matrix above
+remains the authoritative full-API verification.
+
+## Release 0.4.0
+
+| Check | Result |
+| --- | --- |
+| Tag | `v0.4.0`, annotated, at `9411846` on `main` |
+| GitHub Release | <https://github.com/igarciadelamo/nfc-kit/releases/tag/v0.4.0> |
+| Release workflow | [run 47859468124](https://github.com/igarciadelamo/nfc-kit/actions/runs/47859468124), success in 1m 17s |
+| Assets | `nfc-reader-release.aar` (8,874 B), `nfc-test-release.aar` (85,121 B), `sample-debug.apk` (950,640 B), `SHA256SUMS` (259 B) |
+| Checksums | `shasum -a 256 -c SHA256SUMS`: all OK |
+| JitPack `nfc-reader` | POM HTTP 200 |
+| JitPack `nfc-test` | POM HTTP 200 |
+| JitPack build | `status: ok`, JDK 21, commit `9411846` |
+| GitHub Pages | Pending until Pages is enabled with GitHub Actions |
+
+JitPack POMs:
+
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-reader/0.4.0/nfc-reader-0.4.0.pom>
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-test/0.4.0/nfc-test-0.4.0.pom>
 
 ## Known gaps
 
@@ -119,13 +139,15 @@ authoritative full-API verification.
 - `:sample-e2e` is run by the device workflow on API 34, not on every API level.
 - The API 35 run is a single GMD image; it does not prove OEM hidden-API or
   reader-mode behaviour.
-- The tag-triggered Release workflow and the Pages deployment are not executed
-  in this table; they are exercised for the first time on the `0.4.0` tag.
+- The `v0.4.0` Release workflow ran successfully and its assets were
+  checksum-verified. The Pages deployment is still pending until GitHub Pages is
+  enabled.
 
 ## Previous runs
 
 | Date | Scope | Result |
 | --- | --- | --- |
+| 2026-12-07 | 0.4.0 release, API 35 | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8 |
 | 2026-12-06 | 0.3.0 launch, API 35 | `:nfc-reader` 2, `:nfc-test` 46 (14 skipped), `:sample` 13, `:sample-e2e` 8 |
 | 2026-12-07 | Post-launch C2, API 35 | `:nfc-test` 46 (14 skipped), `:sample` 14, `:sample-e2e` 8 |
 | 2026-12-07 | Block D, API 35 | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8 |
