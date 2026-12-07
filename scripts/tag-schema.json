@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/igarciadelamo/nfc-kit/scripts/tag-schema.json",
+  "title": "NFC Kit tag specification",
+  "description": "A fake NFC-A / Type 2 tag. The runtime parser is the source of truth; this schema is for editors and CI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uid", "records"],
+  "properties": {
+    "uid": {
+      "type": "string",
+      "description": "4, 7 or 10 bytes, hex encoded (8, 14 or 20 characters).",
+      "pattern": "^([0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Metadata only; the fake tag has no NDEF I/O."
+    },
+    "records": {
+      "type": "array",
+      "description": "At least one record; the encoded message must stay under 16 KiB.",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/uri"},
+          {"$ref": "#/$defs/text"},
+          {"$ref": "#/$defs/mime"},
+          {"$ref": "#/$defs/external"}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "uri": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {"const": "uri"},
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:",
+          "description": "Absolute URI, for example https://example.com."
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {"const": "text"},
+        "lang": {
+          "type": "string",
+          "minLength": 1,
+          "default": "en",
+          "description": "IANA language code, defaults to en."
+        },
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "mime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "mime", "valueBase64"],
+      "properties": {
+        "type": {"const": "mime"},
+        "mime": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$",
+          "description": "type/subtype, for example text/vcard."
+        },
+        "valueBase64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        }
+      }
+    },
+    "external": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "domain", "typeName", "valueBase64"],
+      "properties": {
+        "type": {"const": "external"},
+        "domain": {"type": "string", "minLength": 1},
+        "typeName": {"type": "string", "minLength": 1},
+        "valueBase64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        }
+      }
+    }
+  }
+}

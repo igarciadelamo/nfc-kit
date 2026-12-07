@@ -1,0 +1,6 @@
+{
+  "uid": "0a0b0c0d",
+  "records": [
+    {"type": "text", "lang": "en", "value": "hello from NFC Kit"}
+  ]
+}

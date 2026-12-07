@@ -8,7 +8,15 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.dokka)
     alias(libs.plugins.spotless)
+}
+
+// Aggregate the two published libraries into one API reference. The docs
+// workflow deploys build/dokka/html to GitHub Pages.
+dependencies {
+    dokka(project(":nfc-reader"))
+    dokka(project(":nfc-test"))
 }
 
 // Single source of truth for Gradle Managed Devices.

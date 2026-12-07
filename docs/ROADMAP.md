@@ -6,14 +6,14 @@ questions have one answer.
 ## Status
 
 - `0.3.0` is published on GitHub and JitPack and is immutable.
-- `0.4.0` is in progress. Blocks A, B, C1, C2 and D are merged; E, F and G are
-  the remaining documentation, release-tooling and launch blocks.
+- `0.4.0` is in progress. Blocks A, B, C1, C2, D and E are merged; F and G are
+  the remaining release-tooling and launch blocks.
 - The public API is expected to stabilise at `1.0.0`. Until then, `0.x` minor
   releases may add features and change the debug-only `:nfc-test` surface.
 
 ## Near term (0.4.0)
 
-1. Finish the documentation, legal and scope decisions (Block E).
+1. ~~Documentation, legal and scope decisions (Block E).~~ Done.
 2. Add the release workflow, publishing metadata and tooling polish (Block F).
 3. Prepare launch assets and presentation (Block G).
 4. Re-run the device matrix and publish `0.4.0` with the final release checklist
@@ -36,7 +36,8 @@ These are candidates, not commitments:
 - Add a `tech`/`type` field for discovery-only fake tags if a concrete use case
   appears. This is deliberately deferred; see below.
 - Move publishing to Maven Central at `1.0.0` if the project needs it. JitPack
-  stays the supported path for `0.x`.
+  stays the supported path for `0.x`; the artifact set and migration are
+  documented in [PUBLISHING.md](PUBLISHING.md).
 
 ## Tag technologies beyond NFC-A Type 2
 
