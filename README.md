@@ -429,12 +429,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.3.0")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.3.0")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.4.0")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.4.0")
 }
 ```
 
-`0.3.0` is the latest published version. The strategy for `0.x` and the
+`0.4.0` is the latest published version. The strategy for `0.x` and the
 `1.0.0` Maven Central plan are documented in
 [docs/PUBLISHING.md](docs/PUBLISHING.md). Pushing a `vX.Y.Z` tag runs the
 [Release workflow](.github/workflows/release.yml), which validates the version,
