@@ -225,6 +225,48 @@ class InjectableNfcReaderTest {
     }
 
     @Test
+    fun passthroughMapsARealReaderFailureToError() {
+        realReader.failure = IllegalStateException("no NFC service")
+        reader.overrideNextEnableResult(EnableOverride.PASSTHROUGH)
+
+        val result = reader.enable(activity, TagCallback { })
+
+        assertEquals(EnableResult.ERROR, result)
+        assertFalse(reader.isActive)
+    }
+
+    @Test
+    fun reEnablingTheSameCallbackKeepsTheQueuedTag() {
+        val received = AtomicBoolean(false)
+        val callback = TagCallback { received.set(true) }
+        reader.enable(activity, callback)
+        val release = blockExecutor()
+
+        assertTrue(reader.deliver(tag))
+        reader.enable(activity, callback)
+        release.countDown()
+        drainExecutor()
+
+        assertTrue("same callback must still receive the queued tag", received.get())
+    }
+
+    @Test
+    fun reEnablingWithADifferentCallbackDropsTheQueuedTag() {
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+        reader.enable(activity, TagCallback { first.set(true) })
+        val release = blockExecutor()
+
+        assertTrue(reader.deliver(tag))
+        reader.enable(activity, TagCallback { second.set(true) })
+        release.countDown()
+        drainExecutor()
+
+        assertFalse("old callback must not receive the tag", first.get())
+        assertFalse("new callback must not receive the old tag", second.get())
+    }
+
+    @Test
     fun enableOverrideAppliesOnce() {
         reader.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
 

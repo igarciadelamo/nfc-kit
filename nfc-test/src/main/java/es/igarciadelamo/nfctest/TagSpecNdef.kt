@@ -18,7 +18,9 @@ private fun TagRecord.toNdefRecord(): NdefRecord = when (this) {
 private fun decode(valueBase64: String): ByteArray = Base64.getDecoder().decode(valueBase64)
 
 /**
- * Fabricates the tag, using the cheapest [TagStrategy] that self-checks.
+ * Fabricates a discovery-only tag, using the cheapest [TagStrategy] that
+ * self-checks. The tag has no real `INfcTag`, so NDEF I/O and `connect()` fail;
+ * use `Ndef.get(tag).cachedNdefMessage` for the payload.
  *
  * @throws IllegalArgumentException if the UID length or an NDEF record is invalid.
  * @throws IllegalStateException if no strategy can produce a valid tag on this device.

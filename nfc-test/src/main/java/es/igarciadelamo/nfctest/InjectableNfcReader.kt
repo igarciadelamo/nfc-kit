@@ -75,7 +75,7 @@ internal class InjectableNfcReader(
                 real.enable(activity, callback, flags)
             } catch (e: Exception) {
                 Log.w(TAG, "real reader enable failed: ${e.javaClass.name}: ${e.message}", e)
-                EnableResult.NO_ADAPTER
+                EnableResult.ERROR
             }
         } else {
             // A previous enable may have left real reader mode active; a forced
@@ -132,9 +132,15 @@ internal class InjectableNfcReader(
         }
 
         executor.execute {
+            // A re-enable for the same Activity and callback (common in
+            // onResume) must not discard a tag that was already accepted.
             val active = registration
-            if (active !== current || active.activity.isDestroyed) {
-                Log.i(TAG, "dropping tag: reader registration changed before delivery")
+            if (active == null ||
+                active.activity !== current.activity ||
+                active.callback !== current.callback ||
+                active.activity.isDestroyed
+            ) {
+                Log.i(TAG, "dropping tag: reader target changed before delivery")
                 return@execute
             }
             current.callback.onTagDiscovered(tag)

@@ -17,6 +17,12 @@ import java.lang.reflect.Modifier
  *
  * No NFC hardware or NFC service is involved: the Tag is either decoded from a
  * hand-written Parcel or produced by the hidden `Tag.createMockTag` factory.
+ *
+ * This remains public test API, together with [TagSpec], [TagSpecParser] and
+ * [NfcKit]. The tag is discovery-only: it carries an id, tech list and NDEF
+ * metadata, but has no real `INfcTag`. Prefer [TagStrategy.PARCEL] or
+ * [TagStrategy.AUTO]; [TagStrategy.REFLECTION] is a best-effort fallback, not a
+ * stability guarantee.
  */
 public object TagFactory {
 
