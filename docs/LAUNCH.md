@@ -87,9 +87,9 @@ Keep the post short. LinkedIn truncates after roughly the first two lines.
 > Demo GIF:
 > https://github.com/igarciadelamo/nfc-kit/blob/main/docs/demo.gif
 >
-> Changelog and current release (0.3.0):
+> Changelog and current release (0.4.0):
 > https://github.com/igarciadelamo/nfc-kit/blob/main/CHANGELOG.md
-> https://github.com/igarciadelamo/nfc-kit/releases/tag/v0.3.0
+> https://github.com/igarciadelamo/nfc-kit/releases/tag/v0.4.0
 >
 > Honest limits: no phone-to-phone NFC, no NDEF read/write, only NFC-A / Type 2
 > tags, and injection is limited to the app’s default process.
@@ -99,8 +99,7 @@ Keep the post short. LinkedIn truncates after roughly the first two lines.
 >
 > #Android #NFC #MobileTesting #Kotlin #OpenSource
 
-Update the version/link to `0.4.0` after that release is published; the current
-working release is `0.3.0`.
+The current release is `0.4.0`.
 
 ## Spanish comment/summary
 

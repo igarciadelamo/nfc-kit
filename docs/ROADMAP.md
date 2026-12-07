@@ -5,22 +5,21 @@ questions have one answer.
 
 ## Status
 
-- `0.3.0` is published on GitHub and JitPack and is immutable.
-- `0.4.0` is in progress. Blocks A, B, C1, C2, D and E are merged; F and G are
-  the remaining release-tooling and launch blocks.
+- `0.3.0` and `0.4.0` are published on GitHub and JitPack and are treated as
+  immutable: do not move or delete a published tag.
 - The public API is expected to stabilise at `1.0.0`. Until then, `0.x` minor
   releases may add features and change the debug-only `:nfc-test` surface.
 
-## Near term (0.4.0)
+## Released (0.4.0)
 
-1. ~~Documentation, legal and scope decisions (Block E).~~ Done.
-2. Add the release workflow, publishing metadata and tooling polish (Block F).
-3. Prepare launch assets and presentation (Block G).
-4. Re-run the device matrix and publish `0.4.0` with the final release checklist
-   in [CONTRIBUTING.md](../CONTRIBUTING.md#release-process).
+1. ~~Documentation, legal and scope decisions (Block E).~~
+2. ~~Add the release workflow, publishing metadata and tooling polish (Block F).~~
+3. ~~Prepare launch assets and presentation (Block G).~~
+4. ~~Re-run the device matrix and publish `0.4.0` with the final release checklist
+   in [CONTRIBUTING.md](../CONTRIBUTING.md#release-process).~~
 
-The release itself is stopped until every block is merged and the full
-verification passes. See [VERIFICATION.md](VERIFICATION.md).
+Published on 2026-12-07. See [VERIFICATION.md](VERIFICATION.md) for the release
+and device verification record.
 
 ## After 0.4.0
 
