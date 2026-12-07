@@ -102,6 +102,15 @@ The debug provider installs `InjectableNfcReader` in `NfcReaders.factory` before
 tag is usable there. Release builds have no provider, so `NfcReaders.get()` returns
 the real platform reader.
 
+Injection only supports the app's **default process**. The provider, receiver and
+activity tracker all live there; an Activity declared with `android:process` never
+calls `enable()` through the injectable reader and is not tracked for foreground
+delivery. The provider logs the process it runs in and warns when the manifest
+declares Activities in another process. Do not cache `NfcReaders.get()` in a
+field or top-level property that is initialized before the provider runs: call it
+lazily from `onResume` or later app code. See
+[Architecture](docs/ARCHITECTURE.md#startup-and-process-support).
+
 ## Modules
 
 | Module | Build | Purpose |
@@ -175,7 +184,7 @@ class MyActivity : Activity() {
         super.onResume()
         when (reader.enable(this, callback)) {
             EnableResult.ENABLED -> Unit
-            else -> showNfcUnavailable() // NO_ADAPTER or NFC_DISABLED
+            else -> showNfcUnavailable() // NO_ADAPTER, NFC_DISABLED or ERROR
         }
     }
 
@@ -272,6 +281,56 @@ NDEF → TECH → TAG against them. A `TECH_DISCOVERED` filter also needs a
 `meta-data` tech list; the resolver matches a tag when it contains every
 technology in at least one `<tech-list>`. Malformed or missing meta-data is
 skipped and resolution falls through to `TAG_DISCOVERED`.
+
+### 4. Force an NFC-unavailable state
+
+In a debug build `enable()` reports `ENABLED` by default, even on an emulator
+without NFC hardware, so the rest of the app can be exercised. To reach the
+`NO_ADAPTER` / `NFC_DISABLED` screens, force the result of the **next**
+`enable()` call:
+
+```bash
+adb shell am broadcast -a es.igarciadelamo.nfctest.ENABLE_RESULT -p <pkg> -f 32 \
+  --es result no_adapter
+```
+
+Accepted values are `enabled`, `nfc_disabled`, `no_adapter` and `passthrough`.
+The override is consumed by that one call and then reverts to `ENABLED`;
+`enabled` cancels a pending override. `passthrough` returns whatever the real
+platform reader returned, which is useful on physical devices. Recreate the
+Activity or move it through `onPause`/`onResume` so it calls `enable()` again
+and picks up the override. The same mechanism is available from test code:
+
+```kotlin
+NfcKit.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
+```
+
+The next `enable()` returns `NO_ADAPTER` and does not register the callback, so
+reader-mode delivery reports result `4` until a following `enable()` succeeds.
+The sample `ReaderActivity` shows the matching message.
+
+### 5. Tap from test code
+
+Tests in the app's own `androidTest` source set run in the app process and can
+inject a tag without adb:
+
+```kotlin
+val result = NfcKit.tap(uriTextJson, DeliveryMode.READER)
+assertEquals(DeliveryResult.CODE_DELIVERED, result.code)
+```
+
+`NfcKit.tap` parses the same JSON as the receiver and returns a
+`DeliveryResult`. For `READER` the callback runs asynchronously on the
+`NfcTest-binder` thread after `tap` returns. For `FOREGROUND` and `IMPLICIT` the
+Intent is started synchronously on the calling thread and delivered to the
+destination on the main thread. Make sure an Activity is resumed before calling
+`tap`.
+
+A `com.android.test` module (like `:sample-e2e`) runs in its own process and
+cannot see the app's runtime; keep using adb or cold start there. If your test
+code compiles against the published artifacts, add `nfc-test` to both
+`debugImplementation` (for the app) and `androidTestImplementation` (for the
+test code).
 
 ## Cold start
 
@@ -462,6 +521,14 @@ API 30, 34, 35 and 36.
   referrer, not `null` as with the platform.
 - **Foreground and implicit need a resumed activity.** From the background both
   return `result=3`; use `--cold` for closed or background apps.
+- **Default process only.** An Activity declared with `android:process` is not
+  tracked, and its reader mode uses the real platform reader. The provider logs
+  a warning when it detects such Activities. Multi-process support is not
+  implemented.
+- **Do not cache `NfcReaders.get()` too early.** The provider replaces the
+  factory before `Application.onCreate`, but a top-level property or an
+  early-initialized field can capture the real reader before that. Call `get()`
+  lazily from `onResume` or later app code.
 - **Debug builds only.** The module cannot target a third-party APK or a release
   build. Never ship `:nfc-test` in release.
 

@@ -12,10 +12,10 @@ import org.json.JSONObject
  * Deliberately free of Android APIs so the validation logic is covered by fast
  * JVM unit tests; `TagSpecNdef.kt` turns the result into an NdefMessage.
  */
-object TagSpecParser {
+public object TagSpecParser {
 
     /** Upper bound for the encoded message, to keep adb payloads sane. */
-    const val MAX_MESSAGE_BYTES = 16 * 1024
+    public const val MAX_MESSAGE_BYTES: Int = 16 * 1024
 
     private val UID_PATTERN = Regex("^[0-9a-fA-F]+$")
     private val VALID_UID_BYTES = setOf(4, 7, 10)
@@ -28,7 +28,13 @@ object TagSpecParser {
         "external" to setOf("type", "domain", "typeName", "valueBase64"),
     )
 
-    fun parse(json: String): TagSpec {
+    /**
+     * Parses [json] into a validated [TagSpec].
+     *
+     * @throws TagSpecException when the JSON is malformed, has unknown keys or
+     * fails a tag constraint (UID length, URI form, message size).
+     */
+    public fun parse(json: String): TagSpec {
         val root = try {
             JSONObject(json)
         } catch (e: JSONException) {

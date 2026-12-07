@@ -1,0 +1,196 @@
+public final class es/igarciadelamo/nfctest/DeliveryMode : java/lang/Enum {
+	public static final field AUTO Les/igarciadelamo/nfctest/DeliveryMode;
+	public static final field FOREGROUND Les/igarciadelamo/nfctest/DeliveryMode;
+	public static final field IMPLICIT Les/igarciadelamo/nfctest/DeliveryMode;
+	public static final field READER Les/igarciadelamo/nfctest/DeliveryMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/igarciadelamo/nfctest/DeliveryMode;
+	public static fun values ()[Les/igarciadelamo/nfctest/DeliveryMode;
+}
+
+public final class es/igarciadelamo/nfctest/DeliveryResult {
+	public static final field CODE_DELIVERED I
+	public static final field CODE_INVALID_TAG I
+	public static final field CODE_NO_DESTINATION I
+	public static final field CODE_NO_READER I
+	public static final field CODE_UNEXPECTED I
+	public static final field Companion Les/igarciadelamo/nfctest/DeliveryResult$Companion;
+	public fun <init> (ILjava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Throwable;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Throwable;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/DeliveryResult;ILjava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getCode ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/DeliveryResult$Companion {
+}
+
+public final class es/igarciadelamo/nfctest/EnableOverride : java/lang/Enum {
+	public static final field ENABLED Les/igarciadelamo/nfctest/EnableOverride;
+	public static final field NFC_DISABLED Les/igarciadelamo/nfctest/EnableOverride;
+	public static final field NO_ADAPTER Les/igarciadelamo/nfctest/EnableOverride;
+	public static final field PASSTHROUGH Les/igarciadelamo/nfctest/EnableOverride;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/igarciadelamo/nfctest/EnableOverride;
+	public static fun values ()[Les/igarciadelamo/nfctest/EnableOverride;
+}
+
+public final class es/igarciadelamo/nfctest/NfcKit {
+	public static final field INSTANCE Les/igarciadelamo/nfctest/NfcKit;
+	public static final fun isInstalled ()Z
+	public static final fun overrideNextEnableResult (Les/igarciadelamo/nfctest/EnableOverride;)V
+	public static final fun tap (Les/igarciadelamo/nfctest/TagSpec;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static final fun tap (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static final fun tap (Ljava/lang/String;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static final fun tap (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static synthetic fun tap$default (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static synthetic fun tap$default (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
+}
+
+public final class es/igarciadelamo/nfctest/NfcTestInitProvider : android/content/ContentProvider {
+	public fun <init> ()V
+	public fun delete (Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I
+	public fun getType (Landroid/net/Uri;)Ljava/lang/String;
+	public fun insert (Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;
+	public fun onCreate ()Z
+	public fun query (Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;
+	public fun update (Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+}
+
+public final class es/igarciadelamo/nfctest/NfcTestLaunchActivity : android/app/Activity {
+	public static final field Companion Les/igarciadelamo/nfctest/NfcTestLaunchActivity$Companion;
+	public static final field EXTRA_ID Ljava/lang/String;
+	public static final field EXTRA_NO_DESTINATION Ljava/lang/String;
+	public static final field EXTRA_TAG Ljava/lang/String;
+	public static final field EXTRA_TAG_B64 Ljava/lang/String;
+	public fun <init> ()V
+	public fun onCreate (Landroid/os/Bundle;)V
+}
+
+public final class es/igarciadelamo/nfctest/NfcTestLaunchActivity$Companion {
+}
+
+public final class es/igarciadelamo/nfctest/NfcTestReceiver : android/content/BroadcastReceiver {
+	public static final field ACTION_ENABLE_RESULT Ljava/lang/String;
+	public static final field ACTION_TAP Ljava/lang/String;
+	public static final field Companion Les/igarciadelamo/nfctest/NfcTestReceiver$Companion;
+	public static final field EXTRA_MODE Ljava/lang/String;
+	public static final field EXTRA_RESULT Ljava/lang/String;
+	public static final field EXTRA_TAG Ljava/lang/String;
+	public static final field EXTRA_TAG_B64 Ljava/lang/String;
+	public fun <init> ()V
+	public fun onReceive (Landroid/content/Context;Landroid/content/Intent;)V
+}
+
+public final class es/igarciadelamo/nfctest/NfcTestReceiver$Companion {
+}
+
+public final class es/igarciadelamo/nfctest/TagFactory {
+	public static final field INSTANCE Les/igarciadelamo/nfctest/TagFactory;
+	public static final fun create ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;)Landroid/nfc/Tag;
+	public static synthetic fun create$default ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;ILjava/lang/Object;)Landroid/nfc/Tag;
+}
+
+public abstract interface class es/igarciadelamo/nfctest/TagRecord {
+}
+
+public final class es/igarciadelamo/nfctest/TagRecord$External : es/igarciadelamo/nfctest/TagRecord {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Les/igarciadelamo/nfctest/TagRecord$External;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/TagRecord$External;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/igarciadelamo/nfctest/TagRecord$External;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDomain ()Ljava/lang/String;
+	public final fun getTypeName ()Ljava/lang/String;
+	public final fun getValueBase64 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/TagRecord$Mime : es/igarciadelamo/nfctest/TagRecord {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Les/igarciadelamo/nfctest/TagRecord$Mime;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/TagRecord$Mime;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/igarciadelamo/nfctest/TagRecord$Mime;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMime ()Ljava/lang/String;
+	public final fun getValueBase64 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/TagRecord$Text : es/igarciadelamo/nfctest/TagRecord {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Les/igarciadelamo/nfctest/TagRecord$Text;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/TagRecord$Text;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/igarciadelamo/nfctest/TagRecord$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/TagRecord$Uri : es/igarciadelamo/nfctest/TagRecord {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Les/igarciadelamo/nfctest/TagRecord$Uri;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/TagRecord$Uri;Ljava/lang/String;ILjava/lang/Object;)Les/igarciadelamo/nfctest/TagRecord$Uri;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/TagSpec {
+	public fun <init> ([BZLjava/util/List;)V
+	public final fun component1 ()[B
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy ([BZLjava/util/List;)Les/igarciadelamo/nfctest/TagSpec;
+	public static synthetic fun copy$default (Les/igarciadelamo/nfctest/TagSpec;[BZLjava/util/List;ILjava/lang/Object;)Les/igarciadelamo/nfctest/TagSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReadOnly ()Z
+	public final fun getRecords ()Ljava/util/List;
+	public final fun getUid ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/igarciadelamo/nfctest/TagSpecException : java/lang/IllegalArgumentException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class es/igarciadelamo/nfctest/TagSpecNdefKt {
+	public static final fun toNdefMessage (Les/igarciadelamo/nfctest/TagSpec;)Landroid/nfc/NdefMessage;
+	public static final fun toTag (Les/igarciadelamo/nfctest/TagSpec;)Landroid/nfc/Tag;
+}
+
+public final class es/igarciadelamo/nfctest/TagSpecParser {
+	public static final field INSTANCE Les/igarciadelamo/nfctest/TagSpecParser;
+	public static final field MAX_MESSAGE_BYTES I
+	public final fun parse (Ljava/lang/String;)Les/igarciadelamo/nfctest/TagSpec;
+}
+
+public final class es/igarciadelamo/nfctest/TagStrategy : java/lang/Enum {
+	public static final field AUTO Les/igarciadelamo/nfctest/TagStrategy;
+	public static final field PARCEL Les/igarciadelamo/nfctest/TagStrategy;
+	public static final field REFLECTION Les/igarciadelamo/nfctest/TagStrategy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/igarciadelamo/nfctest/TagStrategy;
+	public static fun values ()[Les/igarciadelamo/nfctest/TagStrategy;
+}
+

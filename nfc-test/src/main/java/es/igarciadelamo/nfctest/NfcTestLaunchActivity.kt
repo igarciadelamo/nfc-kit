@@ -19,9 +19,9 @@ import java.util.UUID
  * Every run writes exactly one line to logcat:
  * `cold id=<id> result=<code> data="<message>"`.
  */
-class NfcTestLaunchActivity : Activity() {
+public class NfcTestLaunchActivity : Activity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent.getStringExtra(EXTRA_ID) ?: UUID.randomUUID().toString()
         val outcome = handle()
@@ -31,19 +31,19 @@ class NfcTestLaunchActivity : Activity() {
 
     private fun handle(): DeliveryResult {
         if (!NfcTestRuntime.install(this)) {
-            return DeliveryResult(TagDispatcher.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
+            return DeliveryResult(DeliveryResult.CODE_UNEXPECTED, NfcTestRuntime.DEBUG_ONLY_MESSAGE)
         }
 
         val json = when {
             intent.hasExtra(EXTRA_TAG) -> intent.getStringExtra(EXTRA_TAG)
             intent.hasExtra(EXTRA_TAG_B64) -> decodeBase64(intent.getStringExtra(EXTRA_TAG_B64))
             else -> null
-        } ?: return DeliveryResult(TagDispatcher.CODE_INVALID_TAG, "missing tag extra (tag or tag_b64)")
+        } ?: return DeliveryResult(DeliveryResult.CODE_INVALID_TAG, "missing tag extra (tag or tag_b64)")
 
         val spec = try {
             TagSpecParser.parse(json)
         } catch (e: TagSpecException) {
-            return DeliveryResult(TagDispatcher.CODE_INVALID_TAG, e.message.orEmpty(), e)
+            return DeliveryResult(DeliveryResult.CODE_INVALID_TAG, e.message.orEmpty(), e)
         }
 
         val tag = try {
@@ -53,11 +53,11 @@ class NfcTestLaunchActivity : Activity() {
         }
 
         if (intent.getBooleanExtra(EXTRA_NO_DESTINATION, false)) {
-            return DeliveryResult(TagDispatcher.CODE_NO_DESTINATION, "no destination (debug flag)")
+            return DeliveryResult(DeliveryResult.CODE_NO_DESTINATION, "no destination (debug flag)")
         }
 
         val resolution = NfcIntentResolver(this).resolve(spec, tag)
-            ?: return DeliveryResult(TagDispatcher.CODE_NO_DESTINATION, "no matching intent-filter")
+            ?: return DeliveryResult(DeliveryResult.CODE_NO_DESTINATION, "no matching intent-filter")
 
         val destination = resolution.intent.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -65,7 +65,7 @@ class NfcTestLaunchActivity : Activity() {
         return try {
             startActivity(destination)
             DeliveryResult(
-                TagDispatcher.CODE_DELIVERED,
+                DeliveryResult.CODE_DELIVERED,
                 "dispatched via cold implicit ${resolution.action.substringAfterLast('.')}",
             )
         } catch (e: Exception) {
@@ -76,8 +76,8 @@ class NfcTestLaunchActivity : Activity() {
     private fun log(id: String, outcome: DeliveryResult) {
         val line = "cold id=$id result=${outcome.code} data=\"${outcome.message}\""
         when (outcome.code) {
-            TagDispatcher.CODE_DELIVERED -> Log.i(NfcTestRuntime.LOG_TAG, line)
-            TagDispatcher.CODE_UNEXPECTED -> Log.e(NfcTestRuntime.LOG_TAG, line, outcome.cause)
+            DeliveryResult.CODE_DELIVERED -> Log.i(NfcTestRuntime.LOG_TAG, line)
+            DeliveryResult.CODE_UNEXPECTED -> Log.e(NfcTestRuntime.LOG_TAG, line, outcome.cause)
             else -> Log.w(NfcTestRuntime.LOG_TAG, line)
         }
     }
@@ -102,10 +102,10 @@ class NfcTestLaunchActivity : Activity() {
         }
     }
 
-    companion object {
-        const val EXTRA_TAG = "tag"
-        const val EXTRA_TAG_B64 = "tag_b64"
-        const val EXTRA_ID = "id"
-        const val EXTRA_NO_DESTINATION = "no_destination"
+    public companion object {
+        public const val EXTRA_TAG: String = "tag"
+        public const val EXTRA_TAG_B64: String = "tag_b64"
+        public const val EXTRA_ID: String = "id"
+        public const val EXTRA_NO_DESTINATION: String = "no_destination"
     }
 }

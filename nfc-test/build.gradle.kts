@@ -1,8 +1,15 @@
+import kotlinx.validation.KotlinApiBuildTask
+import kotlinx.validation.KotlinApiCompareTask
 import org.gradle.api.publish.maven.MavenPublication
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.binary.compatibility.validator)
     `maven-publish`
+}
+
+kotlin {
+    explicitApi()
 }
 
 android {
@@ -27,6 +34,36 @@ android {
         singleVariant("release") {
             withSourcesJar()
         }
+    }
+}
+
+// AGP 9 compiles Kotlin itself, so the binary-compatibility-validator plugin
+// registers no tasks: it only listens for the standalone kotlin-android plugin.
+// Register BCV's own task types against the release compile output until AGP 9
+// support lands upstream (Kotlin/binary-compatibility-validator#312).
+afterEvaluate {
+    val releaseKotlinClasses = tasks.named("compileReleaseKotlin").map { it.outputs.files }
+    val releaseJavaClasses = tasks.named("compileReleaseJavaWithJavac").map { it.outputs.files }
+    val apiBuild = tasks.register<KotlinApiBuildTask>("apiBuild") {
+        inputClassesDirs.from(releaseKotlinClasses, releaseJavaClasses)
+        outputApiFile.set(layout.buildDirectory.file("bcv/${project.name}.api"))
+    }
+    val apiCheckTask = tasks.register<KotlinApiCompareTask>("apiCheck") {
+        group = "verification"
+        description = "Checks the public API against api/${project.name}.api."
+        projectApiFile.set(layout.projectDirectory.file("api/${project.name}.api"))
+        generatedApiFile.set(apiBuild.flatMap { it.outputApiFile })
+    }
+    val apiDumpTask = tasks.register<Copy>("apiDump") {
+        group = "verification"
+        description = "Updates api/${project.name}.api from the release public API."
+        from(apiBuild.flatMap { it.outputApiFile })
+        into(layout.projectDirectory.dir("api"))
+    }
+    // apiDump writes the file apiCheck reads; order them when both are requested.
+    apiCheckTask.configure { mustRunAfter(apiDumpTask) }
+    tasks.named("check") {
+        dependsOn(apiCheckTask)
     }
 }
 

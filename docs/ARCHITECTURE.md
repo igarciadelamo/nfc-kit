@@ -9,10 +9,10 @@ nfc-kit/
 │   → implementation() in the app · shipped in RELEASE
 │
 ├── nfc-test: Android library, es.igarciadelamo.nfctest · DEBUG ONLY
-│   TagFactory (spike) · TagSpec/Parser · NfcTestReceiver
-│   NfcTestInitProvider · ResumedActivityTracker
-│   InjectableNfcReader · TagDispatcher · NfcIntentResolver
-│   NfcTestLaunchActivity (cold-start trampoline)
+│   NfcKit (programmatic API) · TagFactory · TagSpec/Parser
+│   NfcTestReceiver · NfcTestInitProvider · NfcTestLaunchActivity
+│   internal: ResumedActivityTracker · InjectableNfcReader
+│             TagDispatcher · NfcIntentResolver
 │   → debugImplementation() in the app
 │
 ├── sample: demo app, es.igarciadelamo.nfctest.sample
@@ -89,16 +89,49 @@ installs the injectable reader before `Application.onCreate`, and the receiver
 delivers the tag through the same process. The production reader remains the
 real platform reader in release builds.
 
-## Start without touching app code
+## Startup and process support
 
-`NfcTestInitProvider` (`initOrder=1000`, `exported=false`) runs before any
-component:
+Injection only supports the app's **default process**. The provider, receiver,
+activity tracker and injectable reader all live there.
+
+`NfcTestInitProvider` (`initOrder=1000`, `exported=false`) runs in the default
+process before any component:
 
 1. Registers `ResumedActivityTracker` (`ActivityLifecycleCallbacks`).
 2. Creates `InjectableNfcReader` and installs it in `NfcReaders.factory`.
+3. Logs `nfc-test debug runtime installed in process=<name>`.
+4. Warns when the manifest declares Activities in another process; those
+   Activities are not tracked and their `enable()` calls use the real reader.
+
+`initOrder=1000` makes the provider run early, but it is not a guarantee against
+every other provider. Do not initialize `NfcReaders.get()` in a field or a
+top-level property that can run before the provider: call it lazily from
+`onResume`, or from app code that runs after `Application.onCreate`. A cached
+real reader silently bypasses injection.
 
 In release the provider does not exist (the module is absent), so
 `NfcReaders.get()` returns `RealNfcReader`.
+
+Multi-process support is not implemented. An app that handles NFC in a
+secondary process needs a separate design (for example a per-process runtime
+plus a way to track resumed Activities across processes); document it as a new
+issue before implementing it.
+
+## Programmatic test API
+
+`NfcKit` is the supported public entry point for in-process tests:
+
+```kotlin
+NfcKit.tap(spec, DeliveryMode.READER)
+NfcKit.tap(json, DeliveryMode.AUTO)
+NfcKit.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
+```
+
+It calls the same `TagDispatcher` and `InjectableNfcReader` as the adb receiver,
+so delivery semantics stay identical. It throws `IllegalStateException` when the
+runtime is not installed in the current process; that happens in release builds
+and in `com.android.test` modules, which run in their own process. Use adb or
+cold start there.
 
 ## Delivery and lifecycle
 

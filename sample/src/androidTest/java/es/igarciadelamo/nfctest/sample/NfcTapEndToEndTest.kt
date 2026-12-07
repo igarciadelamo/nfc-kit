@@ -2,6 +2,7 @@ package es.igarciadelamo.nfctest.sample
 
 import android.nfc.NfcAdapter
 import android.os.ParcelFileDescriptor
+import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -219,7 +220,32 @@ class NfcTapEndToEndTest {
         assertTrue("No delivery expected after disable", ReceivedTags.all.isEmpty())
     }
 
-    // 8. edge cases -----------------------------------------------------------
+    // 8. enable-result override ------------------------------------------------
+
+    @Test
+    fun shellOverrideForcesNfcDisabledUi() {
+        val scenario = launch(ReaderActivity::class.java)
+
+        val result = broadcastEnableResult("nfc_disabled")
+        assertEquals(result.output, 1, result.code)
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+
+        scenario.onActivity { activity ->
+            val state = activity.findViewById<TextView>(R.id.state).text.toString()
+            assertEquals("NFC is turned off", state)
+            val details = activity.findViewById<TextView>(R.id.received_info).text.toString()
+            assertTrue(details.contains("NFC_DISABLED"))
+        }
+    }
+
+    @Test
+    fun shellOverrideRejectsUnknownResult() {
+        assertEquals(2, broadcastEnableResult("sometimes").code)
+    }
+
+    // 9. edge cases -----------------------------------------------------------
 
     @Test
     fun sevenByteUidAndThreeRecords() {
@@ -247,6 +273,16 @@ class NfcTapEndToEndTest {
         val encoded = Base64.getEncoder().encodeToString(json.toByteArray(Charsets.UTF_8))
         val command = "am broadcast -a es.igarciadelamo.nfctest.TAP -p $packageName -f 32 " +
             "--es tag_b64 $encoded --es mode $mode"
+        return broadcastCommand(command)
+    }
+
+    private fun broadcastEnableResult(result: String): BroadcastResult {
+        val command = "am broadcast -a es.igarciadelamo.nfctest.ENABLE_RESULT -p $packageName -f 32 " +
+            "--es result $result"
+        return broadcastCommand(command)
+    }
+
+    private fun broadcastCommand(command: String): BroadcastResult {
         val output = exec(command)
         val code = RESULT.find(output)?.groupValues?.get(1)?.toInt() ?: -1
         val data = DATA.find(output)?.groupValues?.get(1) ?: ""

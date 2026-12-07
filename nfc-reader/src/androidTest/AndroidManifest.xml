@@ -5,6 +5,12 @@
         <activity
             android:name="es.igarciadelamo.nfcreader.TestActivity"
             android:exported="true" />
+        <activity
+            android:name="es.igarciadelamo.nfcreader.SecurityFailingActivity"
+            android:exported="true" />
+        <activity
+            android:name="es.igarciadelamo.nfcreader.StateFailingActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

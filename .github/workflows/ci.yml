@@ -48,6 +48,9 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 
+      - name: API compatibility
+        run: ./gradlew apiCheck
+
       - name: Build debug and release
         run: ./gradlew assembleDebug assembleRelease
 

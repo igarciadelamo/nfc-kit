@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
+import es.igarciadelamo.nfcreader.EnableResult
 import es.igarciadelamo.nfcreader.NfcReader
 import es.igarciadelamo.nfcreader.NfcReaders
 import es.igarciadelamo.nfcreader.TagCallback
@@ -46,8 +47,11 @@ class ReaderActivity : Activity() {
     override fun onResume() {
         super.onResume()
         val result = reader.enable(this, callback)
+        when (result) {
+            EnableResult.ENABLED -> render(ReceivedTags.last)
+            else -> renderUnavailable(result)
+        }
         Log.i(TAG, "enable -> $result")
-        render(ReceivedTags.last)
     }
 
     override fun onPause() {
@@ -66,6 +70,18 @@ class ReaderActivity : Activity() {
         state.setText(R.string.state_received)
         state.setTextColor(getColor(R.color.nfc_success_dark))
         details.text = format(delivery)
+    }
+
+    private fun renderUnavailable(result: EnableResult) {
+        state.setText(
+            when (result) {
+                EnableResult.NFC_DISABLED -> R.string.state_nfc_disabled
+                EnableResult.NO_ADAPTER -> R.string.state_no_adapter
+                else -> R.string.state_nfc_error
+            },
+        )
+        state.setTextColor(getColor(R.color.nfc_accent_pink))
+        details.text = getString(R.string.nfc_unavailable_hint, result.name)
     }
 
     private companion object {

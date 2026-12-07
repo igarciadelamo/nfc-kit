@@ -15,6 +15,14 @@ and this project adheres to a `0.x` versioning policy:
 
 ### Added
 
+- `NfcKit.tap(spec|json, mode)` lets `androidTest` code inject a tag in the app
+  process without adb and returns a `DeliveryResult`.
+- `NfcKit.overrideNextEnableResult(...)` and the
+  `es.igarciadelamo.nfctest.ENABLE_RESULT` broadcast force the next
+  `NfcReader.enable()` result (`enabled`, `nfc_disabled`, `no_adapter` or
+  `passthrough`) so apps can test their NFC-unavailable UI.
+- `EnableResult.ERROR` reports a `SecurityException` or `IllegalStateException`
+  from the platform reader instead of letting it escape `RealNfcReader.enable()`.
 - `ACTION_TECH_DISCOVERED` resolution now evaluates the activity's
   `meta-data` tech-list XML: a tag matches when it contains every technology in
   at least one `<tech-list>`.
@@ -38,6 +46,16 @@ and this project adheres to a `0.x` versioning policy:
 - Reader delivery re-checks the registration and Activity state on the binder
   thread before invoking the callback, so a tag is not delivered after
   `disable()` or Activity destruction.
+- `NfcReaders` and `TagCallback` document the threading and initialization
+  contracts. Java callers get a two-argument `NfcReader.enable` bridge.
+- `:nfc-test` now exposes only the components, `TagFactory`/`TagSpec`/parser
+  and `NfcKit`; the runtime, dispatcher, resolver, tracker and injectable
+  reader are internal.
+- **API stability:** both libraries use Kotlin `explicitApi()` and commit
+  binary-compatibility API dumps under `api/`; `apiCheck` runs in CI.
+- The init provider logs the process it installed in and warns when the manifest
+  declares Activities in another process; the default-process limitation and
+  initialization order are documented.
 
 ## [0.3.0] - 2026-12-06
 

@@ -31,7 +31,7 @@ class NfcTestReceiverTest {
 
         val result = receiver.handle(application, intent(mode = "nope"))
 
-        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertEquals(DeliveryResult.CODE_INVALID_TAG, result.code)
         assertTrue(result.message.contains("invalid request"))
         assertTrue(result.message.contains("unknown mode"))
     }
@@ -42,7 +42,7 @@ class NfcTestReceiverTest {
 
         val result = receiver.handle(application, intent(mode = "auto"))
 
-        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertEquals(DeliveryResult.CODE_INVALID_TAG, result.code)
         assertTrue(result.message.contains("missing tag extra"))
     }
 
@@ -52,7 +52,7 @@ class NfcTestReceiverTest {
 
         val result = receiver.handle(application, intent(mode = "auto", tag = "{ not json"))
 
-        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertEquals(DeliveryResult.CODE_INVALID_TAG, result.code)
         assertTrue(result.message.contains("invalid JSON"))
     }
 
@@ -63,12 +63,37 @@ class NfcTestReceiverTest {
 
         val result = receiver.handle(application, intent(mode = "auto", tag = tag))
 
-        assertEquals(TagDispatcher.CODE_INVALID_TAG, result.code)
+        assertEquals(DeliveryResult.CODE_INVALID_TAG, result.code)
         assertTrue(result.message.contains("unknown key \"readonly\""))
+    }
+
+    @Test
+    fun enableOverrideActionIsAccepted() {
+        val receiver = NfcTestReceiver()
+
+        val result = receiver.handle(application, enableIntent("no_adapter"))
+
+        assertEquals(DeliveryResult.CODE_DELIVERED, result.code)
+        assertTrue(result.message.contains("NO_ADAPTER"))
+    }
+
+    @Test
+    fun unknownEnableOverrideIsInvalid() {
+        val receiver = NfcTestReceiver()
+
+        val result = receiver.handle(application, enableIntent("sometimes"))
+
+        assertEquals(DeliveryResult.CODE_INVALID_TAG, result.code)
+        assertTrue(result.message.contains("invalid result"))
+        assertTrue(result.message.contains("sometimes"))
     }
 
     private fun intent(mode: String, tag: String? = null): Intent = Intent(NfcTestReceiver.ACTION_TAP).apply {
         putExtra(NfcTestReceiver.EXTRA_MODE, mode)
         if (tag != null) putExtra(NfcTestReceiver.EXTRA_TAG, tag)
+    }
+
+    private fun enableIntent(result: String): Intent = Intent(NfcTestReceiver.ACTION_ENABLE_RESULT).apply {
+        putExtra(NfcTestReceiver.EXTRA_RESULT, result)
     }
 }
