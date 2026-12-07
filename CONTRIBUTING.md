@@ -129,18 +129,60 @@ merges; issues are closed after the change lands on `main`.
 
 ## Release process
 
-Releases are cut from `main` and published from git tags by JitPack:
+Releases are cut from `main` and published from git tags by JitPack. The
+`release.yml` workflow does the repetitive part: it validates the tag, runs the
+checks, builds the artifacts and creates the GitHub Release.
 
-1. Update `CHANGELOG.md` with the release date and user-visible changes.
-2. Set `version` in `gradle.properties` (for example `0.4.0`) and update the
-   version shown in the README dependency snippet.
-3. Run the full verification above, including the release guard.
-4. Commit the release preparation, tag it `vX.Y.Z`, and push the tag.
-5. Create the GitHub Release from the changelog entry.
-6. Confirm that JitPack serves both POMs for the tag before announcing it.
+### Before tagging
 
-Do not move or delete an existing tag. Do not publish a release from a branch
-other than `main`.
+- [ ] Move `[Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`.
+- [ ] Set `version=X.Y.Z` in `gradle.properties`.
+- [ ] Update the README JitPack snippet and the "latest published version" line.
+- [ ] Run the full verification, including `apiCheck`, the release guard and
+      `spotlessCheck`; run the relevant device suites.
+- [ ] Confirm the README/docs links resolve and the API docs build
+      (`./gradlew dokkaGenerate`).
+- [ ] Commit the release preparation with `docs: release X.Y.Z` and merge it to
+      `main`; wait for CI to pass.
+
+### Tag and publish
+
+```bash
+git checkout main
+git pull --ff-only
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+The tag must point at `main`, and `X.Y.Z` must match `gradle.properties`; the
+workflow fails otherwise. It then:
+
+1. Runs the release checks (`testDebugUnitTest`, `assembleDebug`,
+   `assembleRelease`, lint, release guard, Spotless and `apiCheck`).
+2. Builds `nfc-reader-release.aar`, `nfc-test-release.aar` and
+   `sample-debug.apk`, and writes `SHA256SUMS`.
+3. Creates the GitHub Release from the matching `CHANGELOG.md` section, with a
+   JitPack link in the notes.
+
+### After tagging
+
+- [ ] Confirm the Release workflow is green and the four artifacts are attached.
+- [ ] Verify both JitPack POMs return HTTP 200 for the tag:
+
+  ```bash
+  for module in nfc-reader nfc-test; do
+    curl -fsS -o /dev/null -w "$module %{http_code}\n" \
+      "https://jitpack.io/com/github/igarciadelamo/nfc-kit/$module/X.Y.Z/$module-X.Y.Z.pom"
+  done
+  ```
+
+- [ ] Enable GitHub Pages with **GitHub Actions** as the source, then run the
+      **API docs** workflow.
+- [ ] Do not move or delete an existing tag.
+
+Do not publish a release from a branch other than `main`. The publishing
+strategy and the `1.0.0` Maven Central plan are in
+[`docs/PUBLISHING.md`](docs/PUBLISHING.md).
 
 ## License
 

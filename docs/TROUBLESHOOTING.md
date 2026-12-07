@@ -7,6 +7,15 @@ explains the causes and fixes.
 
 ## First checks
 
+Run the doctor first; it prints the device, package, debug flag, nfc-test
+components, DUMP permission, hidden API policy and the last `NfcTest` lines:
+
+```bash
+scripts/nfc-doctor.sh <package>
+```
+
+Then:
+
 1. Build a **debug** variant. `:nfc-test` must be a `debugImplementation`
    dependency, never `implementation`.
 2. Confirm the runtime installed in the app process:
@@ -73,7 +82,9 @@ adb shell am broadcast -a es.igarciadelamo.nfctest.TAP -p <pkg> -f 32 \
   `no_adapter` or `passthrough`.
 
 Unquoted `--es tag '{...}'` is often mangled by the shell. Prefer `tag_b64` or a
-file with `scripts/nfc-tap.sh`.
+file with `scripts/nfc-tap.sh`. The schema at
+[`scripts/tag-schema.json`](../scripts/tag-schema.json) catches most shape
+errors before sending; `scripts/examples/` has working examples.
 
 ### Result 3
 

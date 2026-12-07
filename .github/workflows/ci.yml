@@ -45,6 +45,9 @@ jobs:
       - name: Formatting
         run: ./gradlew spotlessCheck
 
+      - name: Shell scripts
+        run: shellcheck scripts/*.sh
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 

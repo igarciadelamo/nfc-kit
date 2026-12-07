@@ -5,6 +5,9 @@ import org.gradle.api.publish.maven.MavenPublication
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.binary.compatibility.validator)
+    alias(libs.plugins.dokka)
+    // Ships with the Dokka plugin classpath; a second version would conflict.
+    id("org.jetbrains.dokka-javadoc")
     `maven-publish`
 }
 
@@ -74,11 +77,20 @@ androidComponents {
     }
 }
 
+val javadocJar = tasks.register<Jar>("javadocJar") {
+    group = "documentation"
+    description = "Assembles the Dokka Javadoc jar."
+    dependsOn("dokkaGeneratePublicationJavadoc")
+    from(layout.buildDirectory.dir("dokka/javadoc"))
+    archiveClassifier.set("javadoc")
+}
+
 afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
+                artifact(javadocJar)
                 groupId = project.group.toString()
                 artifactId = project.name
                 version = project.version.toString()
@@ -93,12 +105,20 @@ afterEvaluate {
                             url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
                         }
                     }
+                    organization {
+                        name.set("NFC Kit")
+                        url.set("https://github.com/igarciadelamo/nfc-kit")
+                    }
                     developers {
                         developer {
                             id.set("igarciadelamo")
                             name.set("Isidro Garcia del Amo")
                             email.set("isidro.garcia@gmail.com")
                         }
+                    }
+                    issueManagement {
+                        system.set("GitHub")
+                        url.set("https://github.com/igarciadelamo/nfc-kit/issues")
                     }
                     scm {
                         connection.set("scm:git:git@github.com:igarciadelamo/nfc-kit.git")

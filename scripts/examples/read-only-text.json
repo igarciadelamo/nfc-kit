@@ -1,0 +1,7 @@
+{
+  "uid": "01020304",
+  "readOnly": true,
+  "records": [
+    {"type": "text", "lang": "es", "value": "etiqueta de solo lectura"}
+  ]
+}

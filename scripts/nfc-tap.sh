@@ -3,12 +3,14 @@
 #
 #   nfc-tap.sh [--cold] [--json] [--timeout <seconds>] <package> <json-file|-> [mode]
 #   nfc-tap.sh --cold [--json] [--timeout <seconds>] <package> <json-file|-> [--keep-process]
+#   nfc-tap.sh --help
 #
 # mode: auto (default) | reader | foreground | implicit
 # --cold starts NfcTestLaunchActivity from the shell (cold process) and waits
 # for the `cold id=... result=...` logcat line. Honors ANDROID_SERIAL.
 # --timeout sets the cold-start wait in seconds; NFC_TAP_TIMEOUT is the default.
 # --json prints one machine-readable object with result, code, message and pid.
+# --help prints modes, result codes and examples, then exits 0.
 #
 # Exit codes:
 #   0  delivered (result 1)
@@ -20,6 +22,7 @@
 #   14 no result or timeout
 
 set -u
+set -o pipefail
 
 COLD=0
 JSON_OUTPUT=0
@@ -27,24 +30,64 @@ KEEP_PROCESS=0
 TIMEOUT=${NFC_TAP_TIMEOUT:-20}
 
 usage() {
-    cat >&2 <<'EOF'
-usage: nfc-tap.sh [--cold] [--json] [--timeout <seconds>] <package> <json-file|-> [mode|--keep-process]
+    cat <<'EOF'
+usage: nfc-tap.sh [options] <package> <json-file|-> [mode]
+       nfc-tap.sh --cold [options] <package> <json-file|-> [--keep-process]
+       nfc-tap.sh --help
 
-  mode: auto (default) | reader | foreground | implicit
+Options:
   --cold        start the cold-start trampoline and wait for its logcat line
   --json        print one JSON object instead of human-readable output
   --timeout N   cold-start wait in seconds (default: NFC_TAP_TIMEOUT or 20)
+  --help, -h    show this help
+
+Modes:
+  auto          reader if active, then a matching filter, then foreground (default)
+  reader        deliver to the active reader-mode callback
+  foreground    start the resumed Activity with the NFC intent
+  implicit      resolve the NDEF/TECH/TAG intent cascade
+
+Result codes (also the `result=` value from am broadcast):
+  1  delivered or launched
+  2  invalid tag or request
+  3  no destination / no resumed Activity
+  4  no active reader or flags exclude the tag
+  5  unexpected error
+
+Exit codes:
+  0 delivered, 2 usage, 10 result 2, 11 result 3, 12 result 4,
+  13 result 5, 14 no result or timeout
+
+Examples:
+  scripts/nfc-tap.sh com.example.app scripts/examples/uri-text.json
+  scripts/nfc-tap.sh com.example.app scripts/examples/text-only.json reader
+  scripts/nfc-tap.sh --cold com.example.app scripts/examples/uri-text.json
+  scripts/nfc-tap.sh --json --timeout 30 com.example.app - <<'JSON'
+  {"uid":"01020304","records":[{"type":"text","value":"hello"}]}
+  JSON
+
+Windows: run this script from WSL or Git Bash, or use the equivalent adb
+commands from docs/TROUBLESHOOTING.md. The script requires bash, base64, awk,
+grep and adb.
 EOF
 }
 
 fail_usage() {
     echo "error: $1" >&2
-    usage
+    usage >&2
     exit 2
+}
+
+show_help() {
+    usage
+    exit 0
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
+        --help | -h)
+            show_help
+            ;;
         --cold)
             COLD=1
             shift

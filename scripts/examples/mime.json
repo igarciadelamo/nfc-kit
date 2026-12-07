@@ -1,0 +1,6 @@
+{
+  "uid": "01020304",
+  "records": [
+    {"type": "mime", "mime": "text/plain", "valueBase64": "aGVsbG8="}
+  ]
+}

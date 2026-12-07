@@ -10,14 +10,14 @@ You are a senior Android/Kotlin engineer and release engineer working on the pub
 
 # Mission
 
-Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pull requests. Blocks A–D are already merged; the remaining work is Blocks E–G. Do not redo A–D.
+Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pull requests. Blocks A–E are already merged; the remaining work is Blocks F–G. Do not redo A–E.
 
-`0.3.0` is published and must remain immutable. The target release for this milestone is **0.4.0**, prepared only after E–G are merged.
+`0.3.0` is published and must remain immutable. The target release for this milestone is **0.4.0**, prepared only after F–G are merged.
 
 ## Status at the time of writing (2026-12-07)
 
-- A, B, C1, C2 and D are merged: PRs #50, #54, #55, #56 and #58.
-- Remaining blocks: E, F and G, covering 11 open issues.
+- A, B, C1, C2, D and E are merged: PRs #50, #54, #55, #56, #58 and #59.
+- Remaining blocks: F and G, covering 6 open issues.
 - `0.3.0` tag, GitHub Release and JitPack artifacts are already published.
 
 # Repository context
@@ -31,7 +31,7 @@ Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pu
 - Current state on `main`:
   - `0.3.0` is published; tag `v0.3.0` exists; both JitPack POMs return 200.
   - The 0.3.0 launch work is merged: reader/test manifests declare NFC permission and optional NFC hardware, `NfcTestRuntime` refuses non-debuggable hosts, lint runs in CI, `CHANGELOG.md` exists, and the README has the 0.3.0 quickstart/compatibility/limits.
-  - The `0.3.0 launch` milestone is closed. The `0.4.0` milestone has 17 closed and 11 open issues; the remaining ones are #25–#27, #29, #34–#39 and #48.
+  - The `0.3.0 launch` milestone is closed. The `0.4.0` milestone has 22 closed and 6 open issues; the remaining ones are #25, #29, #35–#38.
   - CI runs unit tests, Spotless, `apiCheck`, builds, lint and the sample release guard. A manual/weekly device workflow runs API 34 instrumentation; API 35 is covered locally.
   - `docs/AGENT_PROMPT_0.3.0.md` is a local historical prompt and stays untracked. This document (`docs/AGENT_PROMPT_0.4.0.md`) is the tracked plan.
 - Requirements: JDK 17+, Android SDK with `compileSdk 37`, Gradle wrapper, `minSdk 26` for the libraries.
@@ -45,7 +45,7 @@ Use `gh issue view <number> -R igarciadelamo/nfc-kit --comments` to read each is
 - **One PR per block.** Do not open a single PR containing the whole milestone.
 - Do not create new GitHub issues. If you find an out-of-scope bug, report it; do not fix it in this milestone.
 - Do not touch the `v0.3.0` tag, the GitHub Release, JitPack, or the published artifacts.
-- Do not bump the version until the final release step. The target is `0.4.0`: update `gradle.properties`, the README JitPack snippet and `CHANGELOG.md` only in the release PR after Blocks D–G.
+- Do not bump the version until the final release step. The target is `0.4.0`: update `gradle.properties`, the README JitPack snippet and `CHANGELOG.md` only in the release PR after Blocks F–G.
 - Do not add HCE, phone-to-phone NFC, NDEF I/O, third-party APK support, or artifact-renaming implementation. #39 and #48 are decision issues; record the decision, do not implement a breaking change.
 - Do not add dependencies, upgrade AGP/Gradle/AndroidX, or mass-reformat unrelated files unless the issue requires it. #46 owns the one-time formatting change; keep it in its own commit.
 - Do not change the `:nfc-reader` public API in a breaking way. #44 is additive; #32 internalizes implementation classes in `:nfc-test`, not production API.
@@ -79,9 +79,9 @@ Branch names:
 | B | `test/post-launch-b-testing` | Done (#54) |
 | C1 | `fix/post-launch-c1-delivery` | Done (#55) |
 | C2 | `fix/post-launch-c2-intents` | Done (#56) |
-| D | `feat/post-launch-d-api` | Pending |
-| E | `docs/post-launch-e-docs` | Pending |
-| F | `release/post-launch-f-release` | Pending |
+| D | `feat/post-launch-d-api` | Done (#58) |
+| E | `docs/post-launch-e-docs` | Done (#59) |
+| F | `release/post-launch-f-release` | In progress |
 | G | `docs/post-launch-g-launch` | Pending |
 
 Make one focused commit per issue inside each block. Each PR body must list:
@@ -103,12 +103,12 @@ Do not close issues automatically. Comment on each issue with the PR link, commi
 | C1 | Delivery and request handling | #40, #31, #42 | B | Done (#55) |
 | C2 | Intent fidelity and strict specs | #30, #43, #45 | C1 | Done (#56) |
 | D | Testability, API and stability | #22, #32, #33, #41, #44 | C2 | Done (#58) |
-| E | Docs, legal and scope decisions | #26, #27, #34, #39, #48 | D | In progress |
-| F | Release, publishing and tooling | #25, #29, #35 | E | Pending |
+| E | Docs, legal and scope decisions | #26, #27, #34, #39, #48 | D | Done (#59) |
+| F | Release, publishing and tooling | #25, #29, #35 | E | In progress |
 | G | Launch assets and presentation | #36, #37, #38 | F | Pending |
 
-The detailed sections for A–C2 are kept for history. Do not redo A–D; pick up at
-Block E while it is open, otherwise at Block F.
+The detailed sections for A–C2 are kept for history. Do not redo A–E; pick up at
+Block F while it is open, otherwise at Block G.
 
 Do not reorder blocks unless the human explicitly asks. The order is intentional:
 
@@ -363,6 +363,8 @@ PR title: `feat: post-launch testability and API stability (#22, #32, #33, #41, 
 
 # Block E — Docs, legal and scope decisions
 
+> Status: merged in #59. Do not redo.
+
 Issues: #26, #27, #34, #39, #48.
 
 Goal: document the final behaviour and record the decisions that should not be revisited every release.
@@ -557,7 +559,7 @@ And state the next step: waiting for human review/merge of each block.
 
 # Definition of done for the milestone
 
-- Blocks A, B, C1, C2 and D are already merged. E, F and G each have an independently reviewable PR.
+- Blocks A, B, C1, C2, D and E are already merged. F and G each have an independently reviewable PR.
 - All 28 issues (#21–#48) in milestone `0.4.0` are addressed and either closed after merge or explicitly deferred with a documented decision.
 - CI is green, including lint, formatting/static analysis and `apiCheck` where applicable.
 - The device-test workflow has run successfully at least once, or the blocker is documented.
@@ -570,17 +572,21 @@ And state the next step: waiting for human review/merge of each block.
 
 # Release 0.4.0
 
-Run this only after all D–G PRs are merged and the human explicitly asks for the release.
+Run this only after all F–G PRs are merged and the human explicitly asks for the release.
 
 1. Set `version=0.4.0` in `gradle.properties`.
 2. Update the README JitPack snippet from `0.3.0` to `0.4.0`.
 3. Move `[Unreleased]` in `CHANGELOG.md` to `## [0.4.0] - <date>`.
 4. Run the full verification, including the JVM suite and the device suites:
-   `./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest spotlessCheck apiCheck` and the API 35 GMD tests.
+   `./gradlew testDebugUnitTest assembleDebug assembleRelease lint :sample:verifyReleaseHasNoNfcTest spotlessCheck apiCheck`,
+   `dokkaGenerate`, `shellcheck scripts/*.sh` and `actionlint .github/workflows/*.yml`, plus the API 35 GMD tests.
 5. Commit `docs: release 0.4.0`.
-6. Create the tag `v0.4.0`. Do not move or delete `v0.3.0`.
-7. Create the GitHub Release `NFC Kit 0.4.0` from the changelog. If Block F added the release workflow, use it; otherwise create it manually.
+6. Create the tag `v0.4.0` and push it. Do not move or delete `v0.3.0`.
+7. The `release.yml` workflow validates the tag, runs the checks and creates the
+   GitHub Release with both AARs, the sample APK and `SHA256SUMS`. Do not create
+   a duplicate release manually.
 8. Verify that JitPack serves both `nfc-reader` and `nfc-test` POMs for `0.4.0` with HTTP 200.
-9. Record the release run and POM check in `docs/VERIFICATION.md`.
+9. Enable GitHub Pages ("GitHub Actions" source) and run the `API docs` workflow.
+10. Record the release run, asset checks and POM check in `docs/VERIFICATION.md`.
 
 Do not publish if the release guard, lint, formatting, `apiCheck` or device tests fail.

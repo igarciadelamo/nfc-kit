@@ -1,0 +1,6 @@
+{
+  "uid": "0102030405060708090a",
+  "records": [
+    {"type": "uri", "value": "https://example.com/ten-byte-uid"}
+  ]
+}

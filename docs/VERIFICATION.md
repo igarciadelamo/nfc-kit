@@ -69,6 +69,11 @@ The Block D API 35 run added coverage for:
 # Everything CI checks (no device tests)
 ./gradlew spotlessCheck testDebugUnitTest apiCheck assembleDebug assembleRelease \
   lint :sample:verifyReleaseHasNoNfcTest
+
+# API reference and release/tooling checks
+./gradlew dokkaGenerate
+shellcheck scripts/*.sh
+actionlint .github/workflows/*.yml
 ```
 
 `maxConcurrentDevices=1` keeps one emulator running at a time. The `REFLECTION`
@@ -77,8 +82,14 @@ cases are skipped rather than failed.
 
 ## CI checks
 
-`.github/workflows/ci.yml` runs formatting, unit tests, **`apiCheck`**, debug and
-release builds, lint and the sample release guard. It does not run device tests.
+`.github/workflows/ci.yml` runs formatting, `shellcheck`, unit tests,
+**`apiCheck`**, debug and release builds, lint and the sample release guard. It
+does not run device tests.
+
+The **Release** workflow runs on `v*` tags and is validated by `actionlint` plus
+local dry-runs of its scripts; it has not been executed in this repository until
+the next tag. The **API docs** workflow is manual and needs GitHub Pages enabled
+with "GitHub Actions" as the source.
 
 ## CI device workflow
 
@@ -109,6 +120,8 @@ authoritative full-API verification.
 - `:sample-e2e` is run by the device workflow on API 34, not on every API level.
 - The API 35 run is a single GMD image; it does not prove OEM hidden-API or
   reader-mode behaviour.
+- The tag-triggered Release workflow and the Pages deployment are not executed
+  in this table; they are exercised for the first time on the `0.4.0` tag.
 
 ## Previous runs
 

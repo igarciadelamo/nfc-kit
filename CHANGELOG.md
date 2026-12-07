@@ -26,6 +26,13 @@ and this project adheres to a `0.x` versioning policy:
 - `ACTION_TECH_DISCOVERED` resolution now evaluates the activity's
   `meta-data` tech-list XML: a tag matches when it contains every technology in
   at least one `<tech-list>`.
+- Dokka generates the HTML API reference, and both libraries publish sources and
+  Dokka Javadoc jars.
+- A tag-triggered release workflow validates `vX.Y.Z` against `gradle.properties`
+  and `main`, runs the checks, attaches both AARs, the sample debug APK and
+  `SHA256SUMS`, and creates the GitHub Release from the changelog.
+- `scripts/nfc-doctor.sh`, `scripts/tag-schema.json`, more JSON examples and
+  `--help` for `scripts/nfc-tap.sh`.
 
 ### Changed
 
@@ -56,6 +63,10 @@ and this project adheres to a `0.x` versioning policy:
 - The init provider logs the process it installed in and warns when the manifest
   declares Activities in another process; the default-process limitation and
   initialization order are documented.
+- POM metadata now includes `organization` and `issueManagement`; the
+  `0.x` JitPack strategy is documented.
+- CI runs `shellcheck` on `scripts/*.sh`; the sample has a launcher icon and the
+  release build shows a clear NFC-unavailable message.
 
 ### Documentation
 
@@ -66,6 +77,8 @@ and this project adheres to a `0.x` versioning policy:
 - Recorded the artifact-name and tag-technology decisions, added AOSP
   attribution and trademark notes to `NOTICE`, and documented commercial use
   under Apache 2.0.
+- Added `docs/PUBLISHING.md`, the release checklist in `CONTRIBUTING.md` and the
+  API-reference link in the README.
 
 ## [0.3.0] - 2026-12-06
 

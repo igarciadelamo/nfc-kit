@@ -214,6 +214,11 @@ adb shell am broadcast -a es.igarciadelamo.nfctest.TAP -p <pkg> -f 32 \
 `-f 32` sets `FLAG_INCLUDE_STOPPED_PACKAGES`, so a freshly installed app in the
 stopped state still receives the broadcast.
 
+> **Windows:** run `scripts/*.sh` from WSL or Git Bash, or use the equivalent
+> `adb` commands from
+> [Troubleshooting](docs/TROUBLESHOOTING.md#collect-logs). The helper scripts
+> require `bash`, `adb` and standard Unix tools.
+
 | Mode | Behaviour | Change in your app |
 | --- | --- | --- |
 | `auto` *(default)* | Reader if a registration accepts the tag technology, otherwise implicit if a manifest filter matches, otherwise foreground. | Whatever the chosen path needs. |
@@ -394,7 +399,10 @@ The trampoline that reads it is rejected in release builds by
 `uid` is required and must be 4, 7 or 10 bytes in hex; at least one record is
 required, and the message is limited to 16 KiB.
 
-See [`scripts/examples/`](scripts/examples) for ready-to-use tags.
+The machine-readable schema is
+[`scripts/tag-schema.json`](scripts/tag-schema.json). See
+[`scripts/examples/`](scripts/examples) for ready-to-use tags (`uri-text`,
+`text-only`, `read-only-text`, `mime`, `external`, `vcard` and a 10-byte UID).
 
 ## JitPack
 
@@ -412,7 +420,13 @@ dependencies {
 }
 ```
 
-`0.3.0` is the latest published version.
+`0.3.0` is the latest published version. The strategy for `0.x` and the
+`1.0.0` Maven Central plan are documented in
+[docs/PUBLISHING.md](docs/PUBLISHING.md). Pushing a `vX.Y.Z` tag runs the
+[Release workflow](.github/workflows/release.yml), which validates the version,
+runs the checks, attaches both AARs, the sample debug APK and `SHA256SUMS`, and
+creates the GitHub Release from the changelog. See the
+[release checklist](CONTRIBUTING.md#release-process).
 
 `:nfc-test` brings `:nfc-reader` transitively in debug builds. Keep the explicit
 `:nfc-reader` dependency for release builds, and add the [release
@@ -540,6 +554,20 @@ API 30, 34, 35 and 36.
 - **Debug builds only.** The module cannot target a third-party APK or a release
   build. Never ship `:nfc-test` in release.
 
+## API reference
+
+The API reference is generated with Dokka from the two library modules:
+[Dokka HTML](https://igarciadelamo.github.io/nfc-kit/).
+
+It is deployed from `main` by the **API docs** workflow. Enable GitHub Pages
+with **GitHub Actions** as the source once in repository settings, then run the
+workflow. To build it locally:
+
+```bash
+./gradlew dokkaGenerate
+# build/dokka/html/index.html
+```
+
 ## Documentation
 
 | Document | Contents |
@@ -548,6 +576,7 @@ API 30, 34, 35 and 36.
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Result codes, background restrictions, filters, hidden API and logs. |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Current device/JVM matrix, environment and known gaps. |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Near-term work, tag-technology and naming decisions, out-of-scope items. |
+| [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | JitPack for `0.x`, artifact contents and the `1.0.0` Maven Central plan. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow, startup and process support. |
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
 | [`docs/internals/`](docs/internals/) | Historical spike, step-2 and cold-start engineering notes. |
