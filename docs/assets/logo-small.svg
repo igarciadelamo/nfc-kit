@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">NFC Kit small mark</title>
+  <desc id="desc">A simplified solid tag outline with two yellow NFC waves.</desc>
+  <rect width="512" height="512" rx="112" fill="#1F2A8C"/>
+  <rect x="96" y="112" width="320" height="288" rx="64" fill="none" stroke="#FFFFFF" stroke-width="26"/>
+  <g fill="none" stroke="#FFC83D" stroke-width="28" stroke-linecap="round">
+    <path d="M230 212a44 44 0 0 1 0 88"/>
+    <path d="M274 168a88 88 0 0 1 0 176"/>
+  </g>
+  <circle cx="190" cy="256" r="18" fill="#FFC83D"/>
+</svg>

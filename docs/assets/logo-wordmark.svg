@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 200" width="780" height="200" role="img" aria-labelledby="title desc">
+  <title id="title">NFC Kit wordmark</title>
+  <desc id="desc">The NFC Kit tile next to the product name and tagline.</desc>
+  <g transform="translate(0 12) scale(0.344)">
+    <rect width="512" height="512" rx="112" fill="#1F2A8C"/>
+    <rect x="108" y="128" width="296" height="256" rx="52" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-dasharray="54 30"/>
+    <g fill="none" stroke="#FFC83D" stroke-width="24" stroke-linecap="round">
+      <path d="M208 222a34 34 0 0 1 0 68"/>
+      <path d="M236 194a62 62 0 0 1 0 124"/>
+      <path d="M264 166a90 90 0 0 1 0 180"/>
+    </g>
+    <circle cx="174" cy="256" r="16" fill="#FFC83D"/>
+  </g>
+  <g font-family="'Inter Display','Inter','Helvetica Neue',Helvetica,Arial,sans-serif">
+    <text x="212" y="96" font-size="82" font-weight="700" letter-spacing="-2" fill="#1F2A8C">NFC Kit</text>
+    <text x="214" y="140" font-size="21" font-weight="500" fill="#555C7A">Fake NFC tags for Android emulators.</text>
+  </g>
+</svg>
