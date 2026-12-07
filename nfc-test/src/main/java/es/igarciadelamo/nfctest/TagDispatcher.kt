@@ -45,6 +45,7 @@ class TagDispatcher(
         val effective = when (mode) {
             DeliveryMode.AUTO -> when {
                 reader.accepts(tag) -> DeliveryMode.READER
+                resolver.resolve(spec, tag) != null -> DeliveryMode.IMPLICIT
                 tracker.resumed != null -> DeliveryMode.FOREGROUND
                 else -> DeliveryMode.IMPLICIT
             }
@@ -67,11 +68,21 @@ class TagDispatcher(
         ReaderDelivery.NO_READER -> DeliveryResult(CODE_NO_READER, "no active reader mode")
     }
 
+    /**
+     * Starts the resumed Activity with the NFC Intent. The action follows the
+     * fake payload: NDEF_DISCOVERED for URI/MIME, TAG_DISCOVERED otherwise.
+     *
+     * There is no way to verify that the app called
+     * [android.nfc.NfcAdapter.enableForegroundDispatch]; a green foreground test
+     * proves that the Activity handles the Intent, not that dispatch is
+     * configured. Use `implicit` or `reader` when the test must prove dispatch
+     * configuration.
+     */
     private fun deliverToForeground(spec: TagSpec, tag: Tag): DeliveryResult {
         val activity = tracker.resumed
             ?: return DeliveryResult(CODE_NO_DESTINATION, "no foreground activity")
 
-        val intent = NfcIntentResolver.ndefIntent(spec, tag).apply {
+        val intent = NfcIntentResolver.foregroundIntent(spec, tag).apply {
             setClass(activity, activity.javaClass)
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }

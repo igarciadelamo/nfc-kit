@@ -43,8 +43,8 @@ uses UiAutomator.
         ├── reader: InjectableNfcReader.deliver(tag)
         ├── foreground: startActivity(Intent)
         ├── implicit: startActivity(Intent)
-        └── auto: reader if enabled, else foreground if an activity is resumed,
-                  else implicit
+        └── auto: reader if flags accept, else implicit if a filter matches,
+                  else foreground if an activity is resumed, else implicit
         │
         ▼
  Result code and data are returned through the broadcast.

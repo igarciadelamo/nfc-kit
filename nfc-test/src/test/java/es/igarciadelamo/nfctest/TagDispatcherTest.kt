@@ -13,16 +13,19 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** JVM coverage for the reader/auto delivery decisions. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@Suppress("DEPRECATION")
 class TagDispatcherTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -35,6 +38,9 @@ class TagDispatcherTest {
     private val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     private val spec = TagSpecParser.parse(
         """{"uid":"01020304","records":[{"type":"uri","value":"https://example.com"}]}""",
+    )
+    private val textSpec = TagSpecParser.parse(
+        """{"uid":"01020304","records":[{"type":"text","lang":"en","value":"hello"}]}""",
     )
 
     @After
@@ -73,6 +79,19 @@ class TagDispatcherTest {
         assertEquals(TagDispatcher.CODE_DELIVERED, result.code)
         assertTrue(result.message.contains("reader"))
         assertTrue("reader callback did not run", latch.await(2, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun foregroundTextOnlyUsesTagDiscovered() {
+        tracker.onActivityResumed(activity)
+
+        val result = dispatcher.dispatch(textSpec, DeliveryMode.FOREGROUND)
+
+        assertEquals(TagDispatcher.CODE_DELIVERED, result.code)
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(NfcAdapter.ACTION_TAG_DISCOVERED, started.action)
+        assertNull(started.data)
+        assertNull(started.type)
     }
 
     private class FakeRealReader : NfcReader {

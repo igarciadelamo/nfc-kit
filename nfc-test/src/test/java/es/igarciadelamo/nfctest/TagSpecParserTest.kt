@@ -107,6 +107,62 @@ class TagSpecParserTest {
         assertFails("uid is required", """{"records":[{"type":"text","value":"x"}]}""")
     }
 
+    @Test
+    fun rejectsUnknownRootKey() {
+        assertFails(
+            "unknown key \"readonly\"",
+            """{"uid":"01020304","readonly":true,"records":[{"type":"text","value":"x"}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsNonBooleanReadOnly() {
+        assertFails(
+            "readOnly must be a boolean",
+            """{"uid":"01020304","readOnly":"true","records":[{"type":"text","value":"x"}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsNullReadOnly() {
+        assertFails(
+            "readOnly must be a boolean, got null",
+            """{"uid":"01020304","readOnly":null,"records":[{"type":"text","value":"x"}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsUnknownUriKey() {
+        assertFails(
+            "record 0 (uri): unknown key \"mimeType\"",
+            """{"uid":"01020304","records":[{"type":"uri","value":"https://example.com","mimeType":"text/plain"}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsUnknownTextKey() {
+        assertFails(
+            "record 0 (text): unknown key \"valueBase64\"",
+            """{"uid":"01020304","records":[{"type":"text","value":"hello","valueBase64":"aGVsbG8="}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsUnknownMimeKey() {
+        assertFails(
+            "record 0 (mime): unknown key \"encoding\"",
+            """{"uid":"01020304","records":[{"type":"mime","mime":"text/plain","valueBase64":"aGVsbG8=","encoding":"base64"}]}""",
+        )
+    }
+
+    @Test
+    fun rejectsUnknownExternalKey() {
+        assertFails(
+            "record 0 (external): unknown key \"value\"",
+            """{"uid":"01020304","records":[{"type":"external","domain":"example.com","typeName":"t","valueBase64":"AAEC","value":"nope"}]}""",
+        )
+    }
+
     private fun assertFails(expected: String, json: String) {
         try {
             TagSpecParser.parse(json)

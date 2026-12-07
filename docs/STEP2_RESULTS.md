@@ -1,5 +1,9 @@
 # Step 2 results
 
+> Historical note (post-launch C2, 2026-12-07): `TECH_DISCOVERED` now evaluates
+> tech-list XML. The "not emulated" statements below describe the original 0.3.0
+> spike.
+
 Date: 2026-11-20.
 Environment: macOS arm64, JDK 17.0.21.1, Gradle 9.9.2, AGP 9.5.1,
 `compileSdk`/`targetSdk` 37, GMD `Pixel 6` with AOSP images,
