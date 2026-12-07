@@ -80,6 +80,9 @@ and this project adheres to a `0.x` versioning policy:
   under Apache 2.0.
 - Added `docs/PUBLISHING.md`, the release checklist in `CONTRIBUTING.md` and the
   API-reference link in the README.
+- Added the logo/wordmark, social preview, sample screenshots, demo poster and
+  storyboard, plus the GitHub/LinkedIn launch checklist. The README now has the
+  logo, screenshots and author/contact section.
 
 ## [0.3.0] - 2026-12-06
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1020" width="1400" height="1020" role="img" aria-labelledby="title desc">
+  <title id="title">NFC Kit sample screenshots</title>
+  <desc id="desc">Reader mode waiting for a tag and the tag modal with UID and NDEF records.</desc>
+  <rect width="1400" height="1020" fill="#F4F1FF"/>
+  <g font-family="'Inter Display','Inter','Helvetica Neue',Helvetica,Arial,sans-serif" fill="#555C7A" font-size="17" font-weight="700" letter-spacing="2">
+    <text x="129" y="44">READER MODE</text>
+    <text x="829" y="44">TAG DELIVERED</text>
+  </g>
+  <clipPath id="reader"><rect x="129" y="70" width="634" height="880" rx="28"/></clipPath>
+  <clipPath id="modal"><rect x="829" y="70" width="442" height="880" rx="28"/></clipPath>
+  <image x="129" y="70" width="634" height="880" preserveAspectRatio="xMidYMin slice" clip-path="url(#reader)" href="screenshot-reader.png"/>
+  <image x="829" y="70" width="442" height="880" preserveAspectRatio="xMidYMin slice" clip-path="url(#modal)" href="screenshot-modal.png"/>
+  <rect x="129" y="70" width="634" height="880" rx="28" fill="none" stroke="#1F2A8C" stroke-opacity="0.12" stroke-width="2"/>
+  <rect x="829" y="70" width="442" height="880" rx="28" fill="none" stroke="#1F2A8C" stroke-opacity="0.12" stroke-width="2"/>
+</svg>

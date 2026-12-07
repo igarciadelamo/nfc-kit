@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">NFC Kit: fake NFC tags for Android emulators</title>
+  <desc id="desc">NFC Kit wordmark and tag mark on an indigo social preview.</desc>
+  <rect width="1200" height="630" fill="#1F2A8C"/>
+  <rect x="760" y="118" width="376" height="376" rx="96" fill="#17206E"/>
+  <g transform="translate(756 100) scale(0.8)">
+    <rect x="108" y="128" width="296" height="256" rx="52" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-dasharray="54 30"/>
+    <g fill="none" stroke="#FFC83D" stroke-width="24" stroke-linecap="round">
+      <path d="M208 222a34 34 0 0 1 0 68"/>
+      <path d="M236 194a62 62 0 0 1 0 124"/>
+      <path d="M264 166a90 90 0 0 1 0 180"/>
+    </g>
+    <circle cx="174" cy="256" r="16" fill="#FFC83D"/>
+  </g>
+  <g font-family="'Inter Display','Inter','Helvetica Neue',Helvetica,Arial,sans-serif" fill="#FFFFFF">
+    <text x="80" y="262" font-size="116" font-weight="700" letter-spacing="-3">NFC Kit</text>
+    <text x="84" y="338" font-size="34" font-weight="500">Fake NFC tags for Android emulators.</text>
+    <text x="84" y="396" font-size="24" font-weight="400" fill-opacity="0.78">Inject tags from adb. No physical tag, no NFC radio.</text>
+    <text x="84" y="548" font-size="24" font-weight="600" fill="#FFC83D">github.com/igarciadelamo/nfc-kit</text>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">NFC Kit 20-second demo poster</title>
+  <desc id="desc">NFC Kit demo poster with a sample tag modal screenshot.</desc>
+  <rect width="1280" height="720" fill="#1F2A8C"/>
+  <g font-family="'Inter Display','Inter','Helvetica Neue',Helvetica,Arial,sans-serif" fill="#FFFFFF">
+    <text x="80" y="126" font-size="20" font-weight="700" letter-spacing="3" fill="#FFC83D">NFC KIT · 20-SECOND DEMO</text>
+    <text x="80" y="248" font-size="64" font-weight="700" letter-spacing="-2">Fake tags.</text>
+    <text x="80" y="322" font-size="64" font-weight="700" letter-spacing="-2">Real delivery paths.</text>
+    <text x="80" y="398" font-size="26" font-weight="400" fill-opacity="0.82">Reader mode, foreground dispatch and cold start.</text>
+    <text x="80" y="438" font-size="26" font-weight="400" fill-opacity="0.82">No physical tag, no NFC radio.</text>
+    <text x="80" y="548" font-size="24" font-weight="600" fill="#FFC83D">github.com/igarciadelamo/nfc-kit</text>
+  </g>
+  <clipPath id="phone">
+    <rect x="900" y="50" width="300" height="600" rx="34"/>
+  </clipPath>
+  <rect x="900" y="50" width="300" height="600" rx="34" fill="#0E163F"/>
+  <image x="900" y="50" width="300" height="600" preserveAspectRatio="xMidYMin slice" clip-path="url(#phone)" href="screenshot-modal.png"/>
+  <rect x="900" y="50" width="300" height="600" rx="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+</svg>

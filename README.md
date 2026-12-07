@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo-128.png" width="88" alt="NFC Kit logo">
+</p>
+
 <h1 align="center">NFC Kit</h1>
 
 <p align="center">
@@ -60,6 +64,16 @@ NDEF records.
 ```bash
 scripts/nfc-tap.sh es.igarciadelamo.nfctest.sample scripts/examples/uri-text.json
 ```
+
+A 24-second storyboard, recording recipe and demo-APK notes are in
+[`docs/DEMO.md`](docs/DEMO.md).
+
+## Screenshots
+
+![Reader mode waiting for a tag, next to the delivered tag modal](docs/assets/screenshots.png)
+
+[Full-size reader screenshot](docs/assets/screenshot-reader.png) ·
+[full-size tag modal](docs/assets/screenshot-modal.png)
 
 ## Why nfc-kit?
 
@@ -575,6 +589,8 @@ workflow. To build it locally:
 | [`docs/FAQ.md`](docs/FAQ.md) | Scope, reader mode, multi-process and test-API questions. |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Result codes, background restrictions, filters, hidden API and logs. |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Current device/JVM matrix, environment and known gaps. |
+| [`docs/DEMO.md`](docs/DEMO.md) | Storyboard, recording recipe and demo APK notes. |
+| [`docs/LAUNCH.md`](docs/LAUNCH.md) | GitHub presentation checklist and LinkedIn drafts. |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Near-term work, tag-technology and naming decisions, out-of-scope items. |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | JitPack for `0.x`, artifact contents and the `1.0.0` Maven Central plan. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow, startup and process support. |
@@ -584,6 +600,14 @@ workflow. To build it locally:
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,
 [SECURITY.md](SECURITY.md) for the threat model and vulnerability reporting,
 and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
+
+## Author
+
+NFC Kit is built by [Isidro Garcia del Amo](https://github.com/igarciadelamo).
+Use [GitHub Issues](https://github.com/igarciadelamo/nfc-kit/issues) for bugs
+and [Discussions](https://github.com/igarciadelamo/nfc-kit/discussions) for
+questions and app-specific patterns. Commercial use is allowed under Apache
+2.0; the [license and trademark summary](#license) is below.
 
 ## License
 
