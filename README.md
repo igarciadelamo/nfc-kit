@@ -51,19 +51,23 @@ The script prints a `result=1` line and the sample app shows the delivered UID
 Windows, run it from Git Bash or WSL; native PowerShell and `cmd` are not
 supported. Set `ADB=/path/to/adb` if `adb` is not on `PATH`.
 
+To use NFC Kit in your own app, add the JitPack repository (see
+[JitPack](#jitpack)) and these dependencies:
+
+```kotlin
+implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.4.0")
+debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.4.0")
+```
+
 ## Demo
 
 <p align="center">
   <img src="docs/demo.gif" width="800" alt="scripts/nfc-tap.sh sending a fake tag and the sample app showing it">
 </p>
 
-`nfc-tap.sh` sends `scripts/examples/uri-text.json` to the sample app while it is
-open. The tag arrives through reader mode and the app shows the delivered UID and
-NDEF records.
-
-```bash
-scripts/nfc-tap.sh es.igarciadelamo.nfctest.sample scripts/examples/uri-text.json
-```
+The command above sends `scripts/examples/uri-text.json` to the sample app while
+it is open. The tag arrives through reader mode and the app shows the delivered
+UID and NDEF records.
 
 A 24-second storyboard, recording recipe and demo-APK notes are in
 [`docs/DEMO.md`](docs/DEMO.md).
@@ -429,12 +433,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.3.0")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.3.0")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.4.0")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.4.0")
 }
 ```
 
-`0.3.0` is the latest published version. The strategy for `0.x` and the
+`0.4.0` is the latest published version. The strategy for `0.x` and the
 `1.0.0` Maven Central plan are documented in
 [docs/PUBLISHING.md](docs/PUBLISHING.md). Pushing a `vX.Y.Z` tag runs the
 [Release workflow](.github/workflows/release.yml), which validates the version,

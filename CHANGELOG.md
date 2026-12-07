@@ -11,7 +11,7 @@ and this project adheres to a `0.x` versioning policy:
   documentation updates.
 - The public API is expected to stabilise at `1.0.0`.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-07
 
 ### Breaking
 
@@ -177,6 +177,7 @@ and this project adheres to a `0.x` versioning policy:
 - Sample app, UiAutomator cold-start test and `scripts/nfc-tap.sh`.
 - JitPack publishing for `nfc-reader` and `nfc-test`.
 
+[0.4.0]: https://github.com/igarciadelamo/nfc-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/igarciadelamo/nfc-kit/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/igarciadelamo/nfc-kit/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/igarciadelamo/nfc-kit/compare/v0.2.0...v0.2.1
