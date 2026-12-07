@@ -87,7 +87,8 @@ does not run device tests.
 
 The **Release** workflow runs on `v*` tags. It executed successfully for
 `v0.4.0` ([run 47859468124](https://github.com/igarciadelamo/nfc-kit/actions/runs/47859468124)).
-The **API docs** workflow is manual and needs GitHub Pages enabled with
+The **API docs** workflow is manual and deploys the Dokka HTML to GitHub Pages
+(run 47872022212, <https://igarciadelamo.github.io/nfc-kit/>); Pages uses
 "GitHub Actions" as the source.
 
 ## CI device workflow
@@ -119,7 +120,7 @@ remains the authoritative full-API verification.
 | JitPack `nfc-reader` | POM HTTP 200 |
 | JitPack `nfc-test` | POM HTTP 200 |
 | JitPack build | `status: ok`, JDK 21, commit `9411846` |
-| GitHub Pages | Pending until Pages is enabled with GitHub Actions |
+| GitHub Pages | <https://igarciadelamo.github.io/nfc-kit/>, HTTP 200; API docs [run 47872022212](https://github.com/igarciadelamo/nfc-kit/actions/runs/47872022212) |
 
 JitPack POMs:
 
@@ -140,8 +141,8 @@ JitPack POMs:
 - The API 35 run is a single GMD image; it does not prove OEM hidden-API or
   reader-mode behaviour.
 - The `v0.4.0` Release workflow ran successfully and its assets were
-  checksum-verified. The Pages deployment is still pending until GitHub Pages is
-  enabled.
+  checksum-verified. The API docs workflow also deployed successfully to GitHub
+  Pages.
 
 ## Previous runs
 
