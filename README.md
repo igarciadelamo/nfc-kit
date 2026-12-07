@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/logo-128.png" width="88" alt="NFC Kit logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wordmark-dark.svg">
+    <img src="docs/assets/logo-wordmark.svg" width="100%" alt="NFC Kit — fake NFC tags for Android emulators">
+  </picture>
 </p>
 
-<h1 align="center">NFC Kit</h1>
-
 <p align="center">
-  <strong>Fake NFC tags for Android emulators.</strong><br>
   <sub>Inject tags from <code>adb</code> and exercise the same reader-mode, foreground-dispatch and cold-start paths your app uses in production — without a physical tag or an NFC radio.</sub>
 </p>
 
