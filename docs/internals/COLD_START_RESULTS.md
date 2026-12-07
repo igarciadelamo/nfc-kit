@@ -1,5 +1,10 @@
 # Cold-start results
 
+> **Historical engineering note.** This records the original cold-start work, not
+> the current verification matrix. See [VERIFICATION.md](../VERIFICATION.md) for
+> current results. The `--cold` flow itself is documented in the
+> [README](../../README.md#cold-start).
+>
 > Historical note (post-launch C2, 2026-12-07): `TECH_DISCOVERED` now evaluates
 > tech-list XML. The "not emulated" statements below describe the original 0.3.0
 > spike.

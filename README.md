@@ -21,7 +21,8 @@
 >
 > - No HCE card emulation and no phone-to-phone NFC.
 > - No injection into third-party APKs or release builds.
-> - No NDEF I/O: `connect()`, `readNdefMessage()` and `writeNdefMessage()` fail.
+> - No NDEF I/O: `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail;
+>   use `getCachedNdefMessage()` for discovery data.
 > - NFC-A / Type 2 tags only.
 
 ## Try it in 2 minutes
@@ -72,7 +73,9 @@ lifecycle it already implements. No test-only branches in your app.
 > **Names:** *NFC Kit* is the project and the artifact family. `:nfc-reader` is
 > the production module and the only one that ships in release; `:nfc-test` is
 > the debug-only injection module. The repository root is `nfc-kit`; there is no
-> module with that name.
+> module with that name. The artifact IDs intentionally stay `nfc-reader` and
+> `nfc-test` for `0.x`; see
+> [the naming decision](docs/ARCHITECTURE.md#artifact-names).
 
 - **Reader mode, foreground dispatch and cold start** — pick the path you want to test.
 - **Automatic delivery** — `auto` uses the reader when its flags accept the tag,
@@ -242,8 +245,9 @@ return `result=3`.
 | `4` | No active reader mode, or its flags exclude the tag technology. |
 | `5` | Unexpected error. |
 
-`scripts/nfc-tap.sh` maps each result to a distinct exit code, so CI can tell
-the failure apart without parsing text:
+See [Troubleshooting](docs/TROUBLESHOOTING.md#result-codes) for the usual causes
+and fixes. `scripts/nfc-tap.sh` maps each result to a distinct exit code, so CI
+can tell the failure apart without parsing text:
 
 | Exit | Result |
 | --- | --- |
@@ -506,9 +510,13 @@ API 30, 34, 35 and 36.
 
 - **No card emulation or peer-to-peer.** The tag is fabricated inside your app.
   There is no HCE and no phone-to-phone NFC.
+- **NFC-A Type 2 only.** Every fake tag exposes `NfcA` + `Ndef`. MifareUltralight,
+  IsoDep, NfcB, NfcF and NfcV are not fabricated; see the
+  [roadmap decision](docs/ROADMAP.md#tag-technologies-beyond-nfc-a-type-2).
 - **No NDEF I/O.** The injected `Tag` carries discovery metadata (`id`,
   `techList`, `cachedNdefMessage`) but has no `INfcTag`, so `connect()`,
-  `readNdefMessage()` and `writeNdefMessage()` fail.
+  `getNdefMessage()` and `writeNdefMessage()` fail. Use
+  `getCachedNdefMessage()` for the discovery payload.
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
   loaded or parsed, the activity is skipped and resolution falls through to
   `TAG_DISCOVERED`.
@@ -536,19 +544,21 @@ API 30, 34, 35 and 36.
 
 | Document | Contents |
 | --- | --- |
-| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Device-test matrix, environment and last successful run. |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow and lifecycle. |
-| [`docs/STEP2_RESULTS.md`](docs/STEP2_RESULTS.md) | Delivery and dispatch test results. |
-| [`docs/COLD_START_RESULTS.md`](docs/COLD_START_RESULTS.md) | Cold-start implementation and results. |
-| [`docs/SPIKE_RESULTS.md`](docs/SPIKE_RESULTS.md) | Tag fabrication spike. |
+| [`docs/FAQ.md`](docs/FAQ.md) | Scope, reader mode, multi-process and test-API questions. |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Result codes, background restrictions, filters, hidden API and logs. |
+| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Current device/JVM matrix, environment and known gaps. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Near-term work, tag-technology and naming decisions, out-of-scope items. |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow, startup and process support. |
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
+| [`docs/internals/`](docs/internals/) | Historical spike, step-2 and cold-start engineering notes. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and the `0.x` stability policy. |
 
-FAQ and troubleshooting guides are planned after the 0.3.0 launch. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,
 [SECURITY.md](SECURITY.md) for the threat model and vulnerability reporting,
 and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache License 2.0. Commercial use, modification and redistribution are permitted
+under its terms; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The project is not
+affiliated with Google. Android is a trademark of Google LLC.

@@ -57,6 +57,16 @@ and this project adheres to a `0.x` versioning policy:
   declares Activities in another process; the default-process limitation and
   initialization order are documented.
 
+### Documentation
+
+- Added `docs/FAQ.md`, `docs/TROUBLESHOOTING.md` and `docs/ROADMAP.md`, and
+  consolidated the current matrix in `docs/VERIFICATION.md`.
+- Moved the spike, step-2 and cold-start results to `docs/internals/` and marked
+  them as historical engineering notes.
+- Recorded the artifact-name and tag-technology decisions, added AOSP
+  attribution and trademark notes to `NOTICE`, and documented commercial use
+  under Apache 2.0.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

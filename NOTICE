@@ -1,5 +1,11 @@
-nfc-test
+NFC Kit
 Copyright 2026 Isidro Garcia del Amo
+
+Modules:
+  nfc-reader  Production NFC reader facade
+  nfc-test    Debug-only tag injection, receiver and cold-start trampoline
+  sample      Demo application
+  sample-e2e  UiAutomator cold-start test module
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -12,3 +18,29 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+------------------------------------------------------------------------------
+AOSP attribution
+
+The tag-fabrication approach and the hand-written android.nfc.Tag Parcel
+layouts documented in this project were developed against the Android Open
+Source Project (AOSP) sources, in particular:
+
+  frameworks/base/core/java/android/nfc/Tag.java
+  frameworks/base/core/java/android/nfc/tech/TagTechnology.java
+  frameworks/base/core/java/android/nfc/tech/Ndef.java
+  frameworks/base/core/java/android/nfc/tech/NfcA.java
+
+Android Open Source Project
+Copyright (C) 2010 The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+https://source.android.com/docs/setup/about/licenses
+
+No AOSP source file is redistributed by this project. The Parcel layout is a
+compatible reimplementation verified against the platform Tag.CREATOR.
+
+------------------------------------------------------------------------------
+Trademarks
+
+Android is a trademark of Google LLC. This project is not affiliated with,
+endorsed by, or sponsored by Google.
