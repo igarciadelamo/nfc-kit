@@ -13,6 +13,20 @@ and this project adheres to a `0.x` versioning policy:
 
 ## [Unreleased]
 
+### Breaking
+
+- `EnableResult.ERROR` is a new enum constant. It is binary-compatible, but
+  Kotlin `when` expressions that exhaust the enum need an `ERROR` branch or an
+  `else`.
+- `NfcTestRuntime`, `TagDispatcher`, `NfcIntentResolver`, `InjectableNfcReader`
+  and `ResumedActivityTracker` are now `internal`. Use `NfcKit` and the public
+  delivery types instead. The `TagDispatcher.CODE_*` constants moved to
+  `DeliveryResult`.
+- `TagFactory`, `TagStrategy`, `TagSpec`, `TagSpecParser`, the
+  `toTag`/`toNdefMessage` extensions and `NfcKit` remain public test API.
+  `TagStrategy.REFLECTION` is best-effort and may be blocked by the hidden API
+  policy; prefer `PARCEL` or `AUTO`.
+
 ### Added
 
 - `NfcKit.tap(spec|json, mode)` lets `androidTest` code inject a tag in the app
@@ -50,9 +64,12 @@ and this project adheres to a `0.x` versioning policy:
   `2` and a message naming the offending key.
 - An unknown `mode` is reported as an invalid request (result code `2`) instead
   of an unexpected error (`5`).
-- Reader delivery re-checks the registration and Activity state on the binder
-  thread before invoking the callback, so a tag is not delivered after
-  `disable()` or Activity destruction.
+- Reader delivery re-checks the target Activity/callback and its state on the
+  binder thread before invoking the callback, so a same-target re-`enable()`
+  still receives a queued tag while `disable()` or Activity destruction drops it.
+- `InjectableNfcReader` reports a real-reader failure as `ERROR` when logging
+  or passing through; the default debug result remains `ENABLED` so injection
+  keeps working.
 - `NfcReaders` and `TagCallback` document the threading and initialization
   contracts. Java callers get a two-argument `NfcReader.enable` bridge.
 - `:nfc-test` now exposes only the components, `TagFactory`/`TagSpec`/parser
