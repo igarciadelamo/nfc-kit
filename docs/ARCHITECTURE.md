@@ -29,6 +29,16 @@ Dependencies: `:sample → :nfc-reader` (implementation) and
 (`api`). `:sample-e2e` does not depend on `:nfc-test`; it targets `:sample` and
 uses UiAutomator.
 
+## Artifact names
+
+The published artifact IDs remain **`nfc-reader`** and **`nfc-test`** for the
+`0.x` series. Renaming them to `nfc-kit-reader`/`nfc-kit-test` would change
+JitPack coordinates and break every existing consumer for no functional gain.
+The repository is `nfc-kit`, but there is intentionally no module with that
+name; the [README names note](../README.md#why-nfc-kit) explains the mapping.
+The decision is recorded in [ROADMAP.md](ROADMAP.md#artifact-names) and should be
+revisited only at `1.0.0`, together with any move to Maven Central.
+
 ## Flow
 
 ```

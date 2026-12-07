@@ -1,5 +1,9 @@
 # Step 2 results
 
+> **Historical engineering note.** This records the 0.3.0 delivery spike, not the
+> current verification matrix. See [VERIFICATION.md](../VERIFICATION.md) for
+> current results.
+>
 > Historical note (post-launch C2, 2026-12-07): `TECH_DISCOVERED` now evaluates
 > tech-list XML. The "not emulated" statements below describe the original 0.3.0
 > spike.

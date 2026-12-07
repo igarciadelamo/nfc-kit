@@ -10,14 +10,14 @@ You are a senior Android/Kotlin engineer and release engineer working on the pub
 
 # Mission
 
-Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pull requests. Blocks A–C2 are already merged; the remaining work is Blocks D–G. Do not redo A–C2.
+Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pull requests. Blocks A–D are already merged; the remaining work is Blocks E–G. Do not redo A–D.
 
-`0.3.0` is published and must remain immutable. The target release for this milestone is **0.4.0**, prepared only after D–G are merged.
+`0.3.0` is published and must remain immutable. The target release for this milestone is **0.4.0**, prepared only after E–G are merged.
 
 ## Status at the time of writing (2026-12-07)
 
-- A, B, C1 and C2 are merged: PRs #50, #54, #55 and #56.
-- Remaining blocks: D, E, F and G, covering 16 open issues.
+- A, B, C1, C2 and D are merged: PRs #50, #54, #55, #56 and #58.
+- Remaining blocks: E, F and G, covering 11 open issues.
 - `0.3.0` tag, GitHub Release and JitPack artifacts are already published.
 
 # Repository context
@@ -31,15 +31,12 @@ Complete the open GitHub milestone **`0.4.0`** (milestone #2) in block-scoped pu
 - Current state on `main`:
   - `0.3.0` is published; tag `v0.3.0` exists; both JitPack POMs return 200.
   - The 0.3.0 launch work is merged: reader/test manifests declare NFC permission and optional NFC hardware, `NfcTestRuntime` refuses non-debuggable hosts, lint runs in CI, `CHANGELOG.md` exists, and the README has the 0.3.0 quickstart/compatibility/limits.
-  - The `0.3.0 launch` milestone is closed. The `0.4.0` milestone is open with 16 issues: #22, #25–#29, #32–#39, #41, #44 and #48.
-  - CI runs unit tests, Spotless, builds, lint and the sample release guard. A manual/weekly device workflow runs API 34 instrumentation; API 35 is covered locally.
+  - The `0.3.0 launch` milestone is closed. The `0.4.0` milestone has 17 closed and 11 open issues; the remaining ones are #25–#27, #29, #34–#39 and #48.
+  - CI runs unit tests, Spotless, `apiCheck`, builds, lint and the sample release guard. A manual/weekly device workflow runs API 34 instrumentation; API 35 is covered locally.
   - `docs/AGENT_PROMPT_0.3.0.md` is a local historical prompt and stays untracked. This document (`docs/AGENT_PROMPT_0.4.0.md`) is the tracked plan.
 - Requirements: JDK 17+, Android SDK with `compileSdk 37`, Gradle wrapper, `minSdk 26` for the libraries.
 
-Read the current code and the issue bodies before changing anything. Some issues also have comments that add requirements; read them too. In particular:
-
-- #28 has a comment asking to pin GitHub Actions by commit SHA.
-- #30 has a comment about `foreground` not verifying `enableForegroundDispatch`.
+Read the current code and the issue bodies before changing anything. Some issues also have comments that add requirements; read them too.
 
 Use `gh issue view <number> -R igarciadelamo/nfc-kit --comments` to read each issue before starting.
 
@@ -105,13 +102,13 @@ Do not close issues automatically. Comment on each issue with the PR link, commi
 | B | Testing and verification | #23, #24, #47 | A | Done (#54) |
 | C1 | Delivery and request handling | #40, #31, #42 | B | Done (#55) |
 | C2 | Intent fidelity and strict specs | #30, #43, #45 | C1 | Done (#56) |
-| D | Testability, API and stability | #22, #32, #33, #41, #44 | C2 | Pending |
-| E | Docs, legal and scope decisions | #26, #27, #34, #39, #48 | D | Pending |
+| D | Testability, API and stability | #22, #32, #33, #41, #44 | C2 | Done (#58) |
+| E | Docs, legal and scope decisions | #26, #27, #34, #39, #48 | D | In progress |
 | F | Release, publishing and tooling | #25, #29, #35 | E | Pending |
 | G | Launch assets and presentation | #36, #37, #38 | F | Pending |
 
-The detailed sections for A–C2 are kept for history. Do not redo them; start at
-Block D.
+The detailed sections for A–C2 are kept for history. Do not redo A–D; pick up at
+Block E while it is open, otherwise at Block F.
 
 Do not reorder blocks unless the human explicitly asks. The order is intentional:
 
@@ -191,7 +188,7 @@ Goal: make the project verify itself before behaviour changes.
 - Use `reactivecircus/android-emulator-runner` or Gradle Managed Devices with KVM. Start with one API (for example API 34); expand only if runner cost allows.
 - Run `:nfc-test`, `:sample` and `:sample-e2e` instrumentation tests.
 - Add `api35` to the Gradle Managed Devices matrix and verify `TagFactory` / `ParcelLayout` on it. If API 35 is unavailable, document the blocker instead of claiming coverage.
-- Update the README verification section, `docs/SPIKE_RESULTS.md`, `docs/PARCEL_LAYOUTS.md` and create/update `docs/VERIFICATION.md` with the last successful run (date, commit, API levels).
+- Update the README verification section, `docs/internals/SPIKE_RESULTS.md`, `docs/PARCEL_LAYOUTS.md` and create/update `docs/VERIFICATION.md` with the last successful run (date, commit, API levels).
 - Do not make the device workflow a required check for every PR until the human decides it is stable.
 
 ## B2. #24 — JVM/Robolectric tests
@@ -560,7 +557,7 @@ And state the next step: waiting for human review/merge of each block.
 
 # Definition of done for the milestone
 
-- Blocks A, B, C1 and C2 are already merged. D, E, F and G each have an independently reviewable PR.
+- Blocks A, B, C1, C2 and D are already merged. E, F and G each have an independently reviewable PR.
 - All 28 issues (#21–#48) in milestone `0.4.0` are addressed and either closed after merge or explicitly deferred with a documented decision.
 - CI is green, including lint, formatting/static analysis and `apiCheck` where applicable.
 - The device-test workflow has run successfully at least once, or the blocker is documented.

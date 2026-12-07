@@ -1,5 +1,10 @@
 # Spike results
 
+> **Historical engineering note.** This is the original tag-fabrication spike, not
+> the current verification matrix. See [VERIFICATION.md](../VERIFICATION.md) for
+> current results and [PARCEL_LAYOUTS.md](../PARCEL_LAYOUTS.md) for the layout
+> reference.
+
 Run date: 2026-11-20 (API 26/30/34/36); API 35 added on 2026-12-06.
 Environment: macOS arm64, JDK 17.0.21.1, Gradle 9.9.2, AGP 9.5.1,
 `compileSdk`/`targetSdk` 37, GMD `Pixel 6` with AOSP images
