@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wordmark-dark.svg">
-    <img src="docs/assets/logo-wordmark.svg" width="100%" alt="NFC Kit — fake NFC tags for Android emulators">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wordmark-dark.svg?v=2">
+    <img src="docs/assets/logo-wordmark.svg?v=2" width="70%" alt="NFC Kit — fake NFC tags for Android emulators">
   </picture>
 </p>
 
