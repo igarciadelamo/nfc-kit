@@ -1,8 +1,9 @@
 # Parcel layout of `android.nfc.Tag`
 
-Source review: **2026-11-20**. Empirical verification: **2026-12-06** (API 35). Everything below was read directly from the AOSP
-source for the relevant branch; the empirical comparison is in the historical
-[spike results](internals/SPIKE_RESULTS.md).
+Source review: **2026-11-20**. Empirical verification: **2026-12-06** (API 35).
+Everything below was read directly from the AOSP source for the relevant branch;
+the empirical comparison is summarized under
+[Empirical comparison](#empirical-comparison).
 
 ## Summary
 
@@ -66,7 +67,7 @@ public static Tag createMockTag(byte[] id, int[] techList, Bundle[] techListExtr
 ```
 
 Status: **VERIFIED in source**; the layout is identical in both branches.
-Empirical comparison: see [`internals/SPIKE_RESULTS.md`](internals/SPIKE_RESULTS.md).
+Empirical comparison: see [Empirical comparison](#empirical-comparison).
 
 ## API 34 (Android 14)
 
@@ -148,5 +149,7 @@ layout with a Tag created by `Tag.createMockTag` and with the output of
 | 36 | 428 B | byte-for-byte identical | `(byte[], int[], Bundle[], long)` |
 
 Run on GMD AOSP emulators (Pixel 6): API 26 on 2026-11-25, API 30/34/36 on
-2026-11-20, API 35 on 2026-12-06. Details and commands are in
-[`internals/SPIKE_RESULTS.md`](internals/SPIKE_RESULTS.md).
+2026-11-20, API 35 on 2026-12-06. The hand-written layout and the platform
+round-trip matched byte-for-byte on every API. REFLECTION is unavailable under
+the default hidden API policy on API 35, so those cases are skipped; PARCEL and
+AUTO pass. The current full matrix is in [VERIFICATION.md](VERIFICATION.md).

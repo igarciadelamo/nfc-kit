@@ -579,7 +579,6 @@ workflow. To build it locally:
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | JitPack for `0.x`, artifact contents and the `1.0.0` Maven Central plan. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow, startup and process support. |
 | [`docs/PARCEL_LAYOUTS.md`](docs/PARCEL_LAYOUTS.md) | `Tag` parcel layouts per API level. |
-| [`docs/internals/`](docs/internals/) | Historical spike, step-2 and cold-start engineering notes. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and the `0.x` stability policy. |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,

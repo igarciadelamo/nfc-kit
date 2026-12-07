@@ -72,8 +72,9 @@ and this project adheres to a `0.x` versioning policy:
 
 - Added `docs/FAQ.md`, `docs/TROUBLESHOOTING.md` and `docs/ROADMAP.md`, and
   consolidated the current matrix in `docs/VERIFICATION.md`.
-- Moved the spike, step-2 and cold-start results to `docs/internals/` and marked
-  them as historical engineering notes.
+- Removed the historical spike, step-2 and cold-start notes from the public docs;
+  the current matrix is in `docs/VERIFICATION.md` and the Parcel evidence is in
+  `docs/PARCEL_LAYOUTS.md`. The old notes remain in git history.
 - Recorded the artifact-name and tag-technology decisions, added AOSP
   attribution and trademark notes to `NOTICE`, and documented commercial use
   under Apache 2.0.
