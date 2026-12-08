@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <sub>Inject tags from <code>adb</code> and exercise the same reader-mode, foreground-dispatch and cold-start paths your app uses in production — without a physical tag or an NFC radio.</sub>
+  <sub>Inject tags from <code>adb</code> and exercise the same app code paths for reader mode, foreground dispatch and cold start — without a physical tag or an NFC radio.</sub>
 </p>
 
 <p align="center">
@@ -69,8 +69,7 @@ The command above sends `scripts/examples/uri-text.json` to the sample app while
 it is open. The tag arrives through reader mode and the app shows the delivered
 UID and NDEF records.
 
-A 24-second storyboard, recording recipe and demo-APK notes are in
-[`docs/DEMO.md`](docs/DEMO.md).
+The GIF shows that flow end to end.
 
 ## Screenshots
 
@@ -565,6 +564,9 @@ API 30, 34, 35 and 36.
   tracked, and its reader mode uses the real platform reader. The provider logs
   a warning when it detects such Activities. Multi-process support is not
   implemented.
+- **Reader mode needs `NfcReaders`.** Reader-mode injection replaces the
+  implementation behind `NfcReaders`; calling `NfcAdapter` or constructing
+  `RealNfcReader` directly bypasses it.
 - **Do not cache `NfcReaders.get()` too early.** The provider replaces the
   factory before `Application.onCreate`, but a top-level property or an
   early-initialized field can capture the real reader before that. Call `get()`
@@ -593,8 +595,6 @@ workflow. To build it locally:
 | [`docs/FAQ.md`](docs/FAQ.md) | Scope, reader mode, multi-process and test-API questions. |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Result codes, background restrictions, filters, hidden API and logs. |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Current device/JVM matrix, environment and known gaps. |
-| [`docs/DEMO.md`](docs/DEMO.md) | Storyboard, recording recipe and demo APK notes. |
-| [`docs/LAUNCH.md`](docs/LAUNCH.md) | GitHub presentation checklist and LinkedIn drafts. |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Near-term work, tag-technology and naming decisions, out-of-scope items. |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | JitPack for `0.x`, artifact contents and the `1.0.0` Maven Central plan. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map, delivery flow, startup and process support. |
