@@ -22,13 +22,16 @@ import org.junit.runner.RunWith
 /**
  * End-to-end: sends the same command a developer would send with adb, from the
  * shell identity, and checks what the app received.
+ *
+ * `IntentActivity` calls `setIntent()` in `onNewIntent()`; [ScenarioTracker]
+ * restores the launch intent before closing. See `docs/TESTING.md`.
  */
 @RunWith(AndroidJUnit4::class)
 class NfcTapEndToEndTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val packageName = instrumentation.targetContext.packageName
-    private val scenarios = mutableListOf<ActivityScenario<*>>()
+    private val scenarios = ScenarioTracker()
 
     @Before
     fun clearDeliveries() {
@@ -38,11 +41,9 @@ class NfcTapEndToEndTest {
 
     @After
     fun closeActivities() {
-        // Finish first: an activity launched by the dispatcher may sit on top of
-        // the scenario activity and keep it paused, so close() would time out.
-        finishAllActivities()
-        scenarios.reversed().forEach { runCatching { it.close() } }
-        scenarios.clear()
+        // Close first: the tracker needs each Activity alive to restore its
+        // launch intent before ActivityScenario sees teardown events.
+        scenarios.closeAll()
         finishAllActivities()
         ReceivedTags.clear()
     }
@@ -261,11 +262,7 @@ class NfcTapEndToEndTest {
 
     // helpers ----------------------------------------------------------------
 
-    private fun <A : android.app.Activity> launch(activity: Class<A>): ActivityScenario<A> {
-        val scenario = ActivityScenario.launch(activity)
-        scenarios += scenario
-        return scenario
-    }
+    private fun <A : android.app.Activity> launch(activity: Class<A>): ActivityScenario<A> = scenarios.launch(activity)
 
     private data class BroadcastResult(val code: Int, val data: String, val output: String)
 
