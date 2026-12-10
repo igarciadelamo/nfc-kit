@@ -358,6 +358,11 @@ code compiles against the published artifacts, add `nfc-test` to both
 `debugImplementation` (for the app) and `androidTestImplementation` (for the
 test code).
 
+If the Activity calls `setIntent()` in `onNewIntent()`, restore the launch
+intent before closing the scenario. `ActivityScenario` otherwise ignores the
+teardown events and `close()` times out; see
+[ActivityScenario teardown after `setIntent()`](docs/TESTING.md#activityscenario-teardown-after-setintent).
+
 ## Cold start
 
 `NfcTestLaunchActivity` is a translucent trampoline that builds the tag,
@@ -551,6 +556,11 @@ API 30, 34, 35 and 36.
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
   loaded or parsed, the activity is skipped and resolution falls through to
   `TAG_DISCOVERED`.
+- **`ActivityScenario` teardown after `setIntent()`.** An Activity that calls
+  `setIntent()` in `onNewIntent()` makes `ActivityScenario` ignore later
+  lifecycle events, so `close()` times out after 45 seconds. Tag delivery and
+  assertions are unaffected; restore the launch intent before closing. See
+  [`docs/TESTING.md`](docs/TESTING.md#activityscenario-teardown-after-setintent).
 - **Foreground dispatch is not verified.** `foreground` starts the resumed
   activity with the NFC intent; it cannot prove that the app called
   `enableForegroundDispatch`.
@@ -593,6 +603,7 @@ workflow. To build it locally:
 | Document | Contents |
 | --- | --- |
 | [`docs/FAQ.md`](docs/FAQ.md) | Scope, reader mode, multi-process and test-API questions. |
+| [`docs/TESTING.md`](docs/TESTING.md) | In-app tests and the `ActivityScenario` teardown workaround for `onNewIntent` apps. |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Result codes, background restrictions, filters, hidden API and logs. |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Current device/JVM matrix, environment and known gaps. |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Near-term work, tag-technology and naming decisions, out-of-scope items. |
