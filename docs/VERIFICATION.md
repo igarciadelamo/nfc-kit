@@ -30,8 +30,7 @@ the libraries target Java 17 and `minSdk 26`.
 Each current device row covers `nfc-test`, `sample`, `sample-e2e` and `nfc-reader`,
 not just a filtered NDEF-read suite. Counts include skipped tests. See
 [the #79 record](#opt-in-ndef-read-implementation-79) for per-module counts and
-commands. These are unreleased source results, not results for a new published
-artifact. The `0.4.0` reference run (`02e7fed`) is preserved below.
+commands. These are the `0.5.0` source results recorded before tagging. The `0.4.0` reference run (`02e7fed`) is preserved below.
 
 In the `0.4.0` API 35 run, `ParcelLayoutDiagnosticTest` reported **420 bytes** and a
 byte-for-byte match between the hand-written layout and the platform
@@ -213,7 +212,7 @@ tag technologies are not expanded by this experiment.
 
 ## Opt-in NDEF-read implementation (#79)
 
-The unreleased implementation is exercised by `NdefReadTagTest` (actual factory,
+The `0.5.0` implementation is exercised by `NdefReadTagTest` (actual factory,
 service, connection/error and concurrent-copy contracts) and the sample's
 `NdefReadInjectionTest` (registered `NfcReaders` callback, programmatic and adb
 delivery, consumed NDEF bytes and return to default behavior). The sample's
@@ -268,7 +267,7 @@ Do not pass both classes to both modules: each test APK contains only its own
 tests. Contract tests log all three hidden-API policies and reject relaxed
 settings; no reflection or hidden-API overrides are used. OEM/physical devices,
 RF/HCE interoperability and secondary-process use remain unverified/unsupported.
-This implementation is not present in the published `0.4.0` artifacts.
+This implementation ships in `0.5.0`; it is not in `0.4.0` or older artifacts.
 
 Local checks on 2026-12-11 also passed:
 

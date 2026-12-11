@@ -30,9 +30,8 @@
 >   use `getCachedNdefMessage()` for discovery data.
 > - NFC-A / Type 2 tags only.
 
-> **Unreleased:** this source tree also offers optional
-> [simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads-unreleased).
-> They are not included in the published `0.4.0` artifacts. Defaults stay discovery-only.
+> **0.5.0:** adds optional [simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads).
+> Discovery-only injection remains the default.
 
 ## Try it in 2 minutes
 
@@ -60,8 +59,8 @@ To use NFC Kit in your own app, add the JitPack repository (see
 [JitPack](#jitpack)) and these dependencies:
 
 ```kotlin
-implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.4.0")
-debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.4.0")
+implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.0")
+debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.0")
 ```
 
 ## Demo
@@ -223,7 +222,7 @@ class MyActivity : Activity() {
 The current injected tag supports discovery metadata, not `connect()`-based
 reads by default. If your callback connects to the tag, see the
 [reader troubleshooting and app-owned read interface](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
-The unreleased source supports [explicit simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads-unreleased).
+`0.5.0` adds [explicit simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads).
 
 ### 3. Send a tag
 
@@ -373,10 +372,10 @@ intent before closing the scenario. `ActivityScenario` otherwise ignores the
 teardown events and `close()` times out; see
 [ActivityScenario teardown after `setIntent()`](docs/TESTING.md#activityscenario-teardown-after-setintent).
 
-### 6. Opt in to simulated NDEF reads (unreleased)
+### 6. Opt in to simulated NDEF reads
 
-**Not in published `0.4.0`.** The app under test must include the updated
-`nfc-test` built from source; a newer script cannot enable reads in an old APK.
+**New in `0.5.0`.** The app under test must include `nfc-test` 0.5.0; a newer
+script cannot enable reads in an older APK.
 The option belongs to each injection request, not to the tag JSON or a global
 setting:
 
@@ -507,12 +506,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.4.0")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.4.0")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.0")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.0")
 }
 ```
 
-`0.4.0` is the latest published version. The strategy for `0.x` and the
+`0.5.0` is the latest published version. The strategy for `0.x` and the
 `1.0.0` Maven Central plan are documented in
 [docs/PUBLISHING.md](docs/PUBLISHING.md). Pushing a `vX.Y.Z` tag runs the
 [Release workflow](.github/workflows/release.yml), which validates the version,
@@ -619,11 +618,11 @@ API 30, 34, 35 and 36.
 - **NFC-A Type 2 only.** Every fake tag exposes `NfcA` + `Ndef`. MifareUltralight,
   IsoDep, NfcB, NfcF and NfcV are not fabricated; see the
   [roadmap decision](docs/ROADMAP.md#tag-technologies-beyond-nfc-a-type-2).
-- **Discovery-only by default and in published `0.4.0`.** The injected `Tag` carries discovery
+- **Discovery-only by default.** The injected `Tag` carries discovery
   metadata (`id`, `techList`, `cachedNdefMessage`) but has no `INfcTag`, so
   `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail. Use
-  `getCachedNdefMessage()` for the discovery payload. Unreleased source adds
-  [opt-in simulated reads](#6-opt-in-to-simulated-ndef-reads-unreleased), not real NFC I/O;
+  `getCachedNdefMessage()` for the discovery payload. `0.5.0` adds [opt-in simulated
+  reads](#6-opt-in-to-simulated-ndef-reads), not real NFC I/O;
   [connect-based apps can use an app-owned read interface today](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
   loaded or parsed, the activity is skipped and resolution falls through to

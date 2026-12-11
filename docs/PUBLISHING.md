@@ -17,7 +17,7 @@ debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:<version>")
 A move to Maven Central is a `1.0.0` task, not a `0.x` task. It would need a
 stable group ID, signing secrets and Sonatype publishing. Those secrets are
 intentionally not present in this repository. See
-[ROADMAP.md](ROADMAP.md#after-040).
+[ROADMAP.md](ROADMAP.md#after-050).
 
 ## What a publication contains
 
