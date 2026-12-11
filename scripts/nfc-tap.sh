@@ -27,6 +27,7 @@ set -o pipefail
 COLD=0
 JSON_OUTPUT=0
 KEEP_PROCESS=0
+TAG_BEHAVIOR=discovery_only
 TIMEOUT=${NFC_TAP_TIMEOUT:-20}
 
 usage() {
@@ -38,6 +39,7 @@ usage: nfc-tap.sh [options] <package> <json-file|-> [mode]
 Options:
   --cold        start the cold-start trampoline and wait for its logcat line
   --json        print one JSON object instead of human-readable output
+  --ndef-read   opt in to simulated NDEF connect/read/close (no writes/transceive)
   --timeout N   cold-start wait in seconds (default: NFC_TAP_TIMEOUT or 20)
   --help, -h    show this help
 
@@ -94,6 +96,10 @@ while [ $# -gt 0 ]; do
             ;;
         --json)
             JSON_OUTPUT=1
+            shift
+            ;;
+        --ndef-read)
+            TAG_BEHAVIOR=ndef_read
             shift
             ;;
         --timeout)
@@ -233,7 +239,8 @@ if [ "$COLD" = "1" ]; then
     OUTPUT=$("$ADB" shell am start \
         -n "$PACKAGE/es.igarciadelamo.nfctest.NfcTestLaunchActivity" \
         --es tag_b64 "$B64" \
-        --es id "$ID" 2>&1)
+        --es id "$ID" \
+        --es tag_behavior "$TAG_BEHAVIOR" 2>&1)
 
     if [ "$JSON_OUTPUT" = "0" ]; then
         echo "$OUTPUT"
@@ -270,7 +277,8 @@ OUTPUT=$("$ADB" shell am broadcast \
     -p "$PACKAGE" \
     -f 32 \
     --es tag_b64 "$B64" \
-    --es mode "$MODE")
+    --es mode "$MODE" \
+    --es tag_behavior "$TAG_BEHAVIOR")
 
 if [ "$JSON_OUTPUT" = "0" ]; then
     echo "$OUTPUT"

@@ -30,6 +30,10 @@
 >   use `getCachedNdefMessage()` for discovery data.
 > - NFC-A / Type 2 tags only.
 
+> **Unreleased:** this source tree also offers optional
+> [simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads-unreleased).
+> They are not included in the published `0.4.0` artifacts. Defaults stay discovery-only.
+
 ## Try it in 2 minutes
 
 ```bash
@@ -217,9 +221,9 @@ class MyActivity : Activity() {
 ```
 
 The current injected tag supports discovery metadata, not `connect()`-based
-reads. If your callback connects to the tag, see the
+reads by default. If your callback connects to the tag, see the
 [reader troubleshooting and app-owned read interface](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
-Optional simulated NDEF reads are [planned, not yet available](docs/ROADMAP.md#simulated-ndef-reads).
+The unreleased source supports [explicit simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads-unreleased).
 
 ### 3. Send a tag
 
@@ -368,6 +372,66 @@ If the Activity calls `setIntent()` in `onNewIntent()`, restore the launch
 intent before closing the scenario. `ActivityScenario` otherwise ignores the
 teardown events and `close()` times out; see
 [ActivityScenario teardown after `setIntent()`](docs/TESTING.md#activityscenario-teardown-after-setintent).
+
+### 6. Opt in to simulated NDEF reads (unreleased)
+
+**Not in published `0.4.0`.** The app under test must include the updated
+`nfc-test` built from source; a newer script cannot enable reads in an old APK.
+The option belongs to each injection request, not to the tag JSON or a global
+setting:
+
+```kotlin
+val result = NfcKit.tap(spec, DeliveryMode.READER, TagBehavior.NDEF_READ)
+// JSON is accepted too, with the same unchanged schema:
+val resultFromJson = NfcKit.tap(json, behavior = TagBehavior.NDEF_READ)
+```
+
+```bash
+scripts/nfc-tap.sh --ndef-read <package> scripts/examples/vcard.json reader
+
+adb shell am broadcast -a es.igarciadelamo.nfctest.TAP -p <package> -f 32 \
+  --es tag_b64 <base64-json> --es mode reader --es tag_behavior ndef_read
+```
+
+The receiver and cold-start trampoline accept `discovery_only` (default) or
+`ndef_read`. `--ndef-read` can be combined with `--cold`. Omitting the option on
+the next request returns to discovery-only behavior; it never affects real
+platform tags, reader flags or release builds. Unknown/wrong-type values return
+result `2`. On unverified APIs, requested NDEF reads return `5` with an explicit
+message; no cached-data or reflection fallback is applied.
+
+**Supported APIs: 26, 30, 34, 35 and 36 only.** `NDEF_READ` uses a private Android
+Binder protocol, so other API levels are deliberately rejected, even between
+these versions. OEM/physical-device stacks remain unverified.
+
+| Operation on an opted-in tag | Behavior |
+| --- | --- |
+| `Ndef.connect()` / `isConnected` | Connects in memory; reports platform connection state. |
+| `getNdefMessage()` | Returns the fixed message configured by the spec, requiring a connection. |
+| `close()` | Disconnects; safe before connect or when repeated. Reconnection is supported. |
+| Read before connect / after close | Platform `IllegalStateException`. |
+| `writeNdefMessage()` while connected | `IOException`; the message never changes. |
+| Non-NDEF connection / other service operations | Explicitly unsupported; no transceive, formatting or making tags read-only. |
+| Cached message, UID, technologies, `readOnly` | Existing discovery metadata; `isWritable` is not a promise of write support. |
+
+An opted-in tag snapshots its message. Parcel copies share that immutable data
+but start disconnected and have independent platform connection state; closing
+one copy does not close another. Do not use the same `Tag` object concurrently:
+its technology wrappers share Android's connection state. Use separate Parcel
+copies for independent concurrent reads, in the same app process only.
+
+Reader code still goes through `NfcReaders` and runs off the main thread. A
+successful tap means delivery, not that the callback read or processed the
+message: assert the consumed payload/UI. The sample's normal callback still
+uses cached data; its injection tests register a connect/read/close callback to
+exercise this contract. This is not NFC radio or HCE interoperability testing.
+
+Direct factory users can call `spec.toTag(TagBehavior.NDEF_READ)` or
+`TagFactory.create(uid, message, behavior = TagBehavior.NDEF_READ)`.
+`TagStrategy.AUTO`/`PARCEL` work; explicit `REFLECTION` with `NDEF_READ` throws
+`UnsupportedOperationException`. Direct factory calls also throw on unsupported
+APIs instead of returning a delivery result. See the
+[protocol and lifetime notes](docs/PARCEL_LAYOUTS.md#simulated-ndef-read-protocol).
 
 ## Cold start
 
@@ -555,11 +619,11 @@ API 30, 34, 35 and 36.
 - **NFC-A Type 2 only.** Every fake tag exposes `NfcA` + `Ndef`. MifareUltralight,
   IsoDep, NfcB, NfcF and NfcV are not fabricated; see the
   [roadmap decision](docs/ROADMAP.md#tag-technologies-beyond-nfc-a-type-2).
-- **No NDEF I/O in current releases.** The injected `Tag` carries discovery
+- **Discovery-only by default and in published `0.4.0`.** The injected `Tag` carries discovery
   metadata (`id`, `techList`, `cachedNdefMessage`) but has no `INfcTag`, so
   `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail. Use
-  `getCachedNdefMessage()` for the discovery payload. Optional simulated reads
-  are [planned, not yet implemented](docs/ROADMAP.md#simulated-ndef-reads);
+  `getCachedNdefMessage()` for the discovery payload. Unreleased source adds
+  [opt-in simulated reads](#6-opt-in-to-simulated-ndef-reads-unreleased), not real NFC I/O;
   [connect-based apps can use an app-owned read interface today](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
   loaded or parsed, the activity is skipped and resolution falls through to

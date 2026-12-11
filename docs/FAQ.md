@@ -25,17 +25,19 @@ peer-to-peer mode and no communication with another phone or reader.
 
 ### Can I read or write NDEF with the fake tag?
 
-Partially. The tag carries discovery metadata: UID, `techList`,
+By default (and in published `0.4.0`), only discovery data. The tag carries UID, `techList`,
 `Ndef.get(tag).cachedNdefMessage`, `maxSize`, `isWritable` and so on. The fake
 tag has no real `INfcTag`, so `Ndef.connect()`, `Ndef.getNdefMessage()`,
 `Ndef.writeNdefMessage()` and `transceive()` fail. `readOnly` only changes the
 reported metadata; it does not make a write succeed. Read the discovery payload
 with `getCachedNdefMessage()`.
 
-Optional simulated reads are [accepted scope for `0.x`](ROADMAP.md#simulated-ndef-reads),
-tracked in [#79](https://github.com/igarciadelamo/nfc-kit/issues/79), but are not
-implemented or available in the published libraries. The test-source Binder
-experiment is not a public API. For a connect-based reader today, use the
+The unreleased source supports [opt-in simulated NDEF reads](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+through `TagBehavior.NDEF_READ`, adb `tag_behavior=ndef_read` or the script's
+`--ndef-read`. These use a local Binder for in-memory connect/read/close on
+API 26, 30, 34, 35 and 36, not real NFC I/O. They do not enable writing or
+transceive and are not in published `0.4.0`. The option applies to one tag only.
+For apps on older artifacts, use the
 [app-owned read interface below](#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
 
 ### Do I need root?
@@ -92,14 +94,18 @@ reuse the NFC handling and intent filters the app already has. See the
 
 ### Why does my reader callback receive a tag but not its message?
 
-Current injected tags are discovery-only. A callback that calls
+Default injected tags (including all tags from published `0.4.0`) are
+discovery-only. A callback that calls
 `Ndef.get(tag).connect()` fails before a subsequent `getNdefMessage()` can read
 anything. If the app catches the exception, the symptom can be a successful tap
 with no UI update. Delivery result `1` confirms delivery/launch, not successful
 reading or processing by the app.
 
-Until [simulated NDEF reads](ROADMAP.md#simulated-ndef-reads) ship, keep Android
-I/O behind an app-owned interface. For example, these types belong to the app,
+With the updated source, opt in to
+[simulated NDEF reads](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+to exercise the existing connect/read/close callback without changing it.
+If you use published `0.4.0` or want to replace Android I/O instead, keep it
+behind an app-owned interface. For example, these types belong to the app,
 not NFC Kit:
 
 ```kotlin
@@ -142,7 +148,7 @@ Calling `NfcAdapter.enableReaderMode()` directly bypasses injection. Also avoid
 returning before the facade is enabled solely because the real adapter is
 missing or off: use its `EnableResult`, while guarding unrelated hardware/HCE
 calls separately. App-side integration, including Txoka's, is distinct from
-the library's planned read support.
+the library's optional simulated read support.
 
 ### Why does `enable()` return `ENABLED` by default in debug?
 

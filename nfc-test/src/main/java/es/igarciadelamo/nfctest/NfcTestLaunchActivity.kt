@@ -40,14 +40,16 @@ public class NfcTestLaunchActivity : Activity() {
             else -> null
         } ?: return DeliveryResult(DeliveryResult.CODE_INVALID_TAG, "missing tag extra (tag or tag_b64)")
 
+        val behavior: TagBehavior
         val spec = try {
+            behavior = intent.tagBehavior()
             TagSpecParser.parse(json)
         } catch (e: TagSpecException) {
             return DeliveryResult(DeliveryResult.CODE_INVALID_TAG, e.message.orEmpty(), e)
         }
 
         val tag = try {
-            spec.toTag()
+            spec.toTag(behavior)
         } catch (e: Exception) {
             return TagDispatcher.unexpectedFailure("tag creation failed", e)
         }
@@ -107,5 +109,8 @@ public class NfcTestLaunchActivity : Activity() {
         public const val EXTRA_TAG_B64: String = "tag_b64"
         public const val EXTRA_ID: String = "id"
         public const val EXTRA_NO_DESTINATION: String = "no_destination"
+
+        /** Optional per-tag operations, using the same values as the TAP receiver. */
+        public const val EXTRA_TAG_BEHAVIOR: String = "tag_behavior"
     }
 }

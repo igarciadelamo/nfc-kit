@@ -181,22 +181,44 @@ class ColdStartTest {
         assertEquals(1, resultOf(line))
     }
 
+    @Test
+    fun ndefReadOptInPreservesColdIntentMetadata() {
+        val launch = launchCold(URI_TEXT, behavior = "ndef_read")
+        val info = awaitInfo()
+        assertTrue(info.contains("records=2"))
+        assertTrue(info.contains("uid=01020304"))
+        assertEquals(1, resultOf(awaitLog(launch.id)))
+    }
+
+    @Test
+    fun unknownTagBehaviorReturnsResult2() {
+        val launch = launchCold(URI_TEXT, behavior = "read_write")
+        assertEquals(2, resultOf(awaitLog(launch.id)))
+        assertFalse(device.hasObject(By.res(packageName, "received_info")))
+    }
+
     // helpers ----------------------------------------------------------------
 
     private data class Launch(val id: String, val output: String)
 
-    private fun launchCold(json: String, keepProcess: Boolean = false, noDestination: Boolean = false): Launch {
+    private fun launchCold(
+        json: String,
+        keepProcess: Boolean = false,
+        noDestination: Boolean = false,
+        behavior: String? = null,
+    ): Launch {
         if (!keepProcess) {
             shell("am force-stop $packageName")
         }
         val id = UUID.randomUUID().toString()
         val encoded = Base64.getEncoder().encodeToString(json.toByteArray(Charsets.UTF_8))
         val extra = if (noDestination) " --ez no_destination true" else ""
+        val behaviorExtra = behavior?.let { " --es tag_behavior $it" }.orEmpty()
         // No -W: when the trampoline closes without opening a destination, -W
         // waits forever for an activity that never becomes idle.
         val output = shell(
             "am start -n $packageName/es.igarciadelamo.nfctest.NfcTestLaunchActivity " +
-                "--es tag_b64 $encoded --es id $id$extra",
+                "--es tag_b64 $encoded --es id $id$extra$behaviorExtra",
         )
         return Launch(id, output)
     }

@@ -12,7 +12,7 @@ nfc-kit/
 │   NfcKit (programmatic API) · TagFactory · TagSpec/Parser
 │   NfcTestReceiver · NfcTestInitProvider · NfcTestLaunchActivity
 │   internal: ResumedActivityTracker · InjectableNfcReader
-│             TagDispatcher · NfcIntentResolver
+│             TagDispatcher · NfcIntentResolver · NdefReadService
 │   → debugImplementation() in the app
 │
 ├── sample: demo app, es.igarciadelamo.nfctest.sample
@@ -48,7 +48,7 @@ revisited only at `1.0.0`, together with any move to Maven Central.
  NfcTestReceiver            (debug-only, android.permission.DUMP)
         │
         ▼
- TagDispatcher.dispatch(spec, mode)
+  TagDispatcher.dispatch(spec, mode, behavior)
         │
         ├── reader: InjectableNfcReader.deliver(tag)
         ├── foreground: startActivity(Intent)
@@ -134,6 +134,7 @@ issue before implementing it.
 ```kotlin
 NfcKit.tap(spec, DeliveryMode.READER)
 NfcKit.tap(json, DeliveryMode.AUTO)
+NfcKit.tap(spec, DeliveryMode.READER, TagBehavior.NDEF_READ) // unreleased opt-in
 NfcKit.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
 ```
 
@@ -142,6 +143,33 @@ so delivery semantics stay identical. It throws `IllegalStateException` when the
 runtime is not installed in the current process; that happens in release builds
 and in `com.android.test` modules, which run in their own process. Use adb or
 cold start there.
+
+## Optional simulated NDEF reads
+
+Unreleased `TagBehavior.NDEF_READ` is a per-tag option, independent of delivery
+mode. The equivalent TAP/trampoline string extra is `tag_behavior=ndef_read`;
+the script forwards it with `--ndef-read`. Existing calls and missing options
+remain `DISCOVERY_ONLY`. The JSON and `nfc-reader` API are unchanged.
+
+The factory checks the explicit API allowlist, attaches an internal
+`NdefReadService` Binder through the existing Parcel layout, and self-checks
+metadata plus connect/read/close before dispatch. Android creates and uses its
+own hidden-interface proxy; library code never references the hidden interface
+or reflects a constructor. Failed/unsupported read requests never downgrade to
+discovery data. Unknown option values are invalid requests (`2`); creation or
+version/protocol failures return `5` (direct factory callers receive exceptions).
+
+The service snapshots NDEF bytes per tag. It supplies only the required read
+operations and rejects writes/other operations explicitly. Connection state is
+owned by Android `Tag` objects, not a shared mutable service session: Parcel
+copies start disconnected and may read independently and concurrently. Closing
+one copy leaves others connected. Callers must not concurrently share the same
+Tag object; wrappers for that object share platform state. The service holds no
+global tag registry and rejects requests from another process.
+
+This is memory-backed simulation, not RF or HCE. See the
+[public activation/operations contract](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+and [wire-protocol notes](PARCEL_LAYOUTS.md#simulated-ndef-read-protocol).
 
 ## Delivery and lifecycle
 

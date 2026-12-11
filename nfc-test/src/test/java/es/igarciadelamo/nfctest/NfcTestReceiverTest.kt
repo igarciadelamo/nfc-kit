@@ -88,6 +88,30 @@ class NfcTestReceiverTest {
         assertTrue(result.message.contains("sometimes"))
     }
 
+    @Test
+    fun unknownTagBehaviorIsAnInvalidRequest() {
+        for (value in listOf("read_write", "", "true")) {
+            val request = intent("reader", tagJson).putExtra(NfcTestReceiver.EXTRA_TAG_BEHAVIOR, value)
+            val result = NfcTestReceiver().handle(application, request)
+            assertEquals(result.message, DeliveryResult.CODE_INVALID_TAG, result.code)
+            assertTrue(result.message.contains("tag_behavior"))
+        }
+    }
+
+    @Test
+    fun wrongTypeOrNullTagBehaviorDoesNotRevertToDiscoveryOnly() {
+        for (request in listOf(
+            intent("reader", tagJson).putExtra(NfcTestReceiver.EXTRA_TAG_BEHAVIOR, 1),
+            intent("reader", tagJson).putExtra(NfcTestReceiver.EXTRA_TAG_BEHAVIOR, null as String?),
+        )) {
+            val result = NfcTestReceiver().handle(application, request)
+            assertEquals(result.message, DeliveryResult.CODE_INVALID_TAG, result.code)
+            assertTrue(result.message.contains("tag_behavior"))
+        }
+    }
+
+    private val tagJson = """{"uid":"01020304","records":[{"type":"text","value":"hello"}]}"""
+
     private fun intent(mode: String, tag: String? = null): Intent = Intent(NfcTestReceiver.ACTION_TAP).apply {
         putExtra(NfcTestReceiver.EXTRA_MODE, mode)
         if (tag != null) putExtra(NfcTestReceiver.EXTRA_TAG, tag)

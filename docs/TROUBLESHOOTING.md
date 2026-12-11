@@ -45,7 +45,7 @@ Then:
 | Result | Meaning | Usual cause |
 | --- | --- | --- |
 | `1` | Delivered or launched | The tag reached the reader callback or an Activity was started. |
-| `2` | Invalid tag or request | Malformed JSON, missing extra, unknown key, unknown mode or unknown enable result. |
+| `2` | Invalid tag or request | Malformed JSON, missing extra, unknown key, unknown mode/tag behavior or unknown enable result. |
 | `3` | No destination | No resumed Activity, no matching intent filter, or background launch blocked. |
 | `4` | No reader | No active reader registration, or its flags exclude the fake tag. |
 | `5` | Unexpected error | Tag creation failed, `startActivity` failed, dispatch threw, or the host is not debuggable. |
@@ -62,6 +62,10 @@ The request succeeded, but the UI may still look unchanged:
   other launch modes are not verified.
 - Check that the Activity under test is the one you think is resumed; another
   Activity may be on top.
+- A default tag cannot connect/read. For a connect-based callback, use the
+  unreleased [NDEF-read opt-in](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased),
+  or the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
+  on older artifacts. Result `1` is not proof of a successful read.
 
 ### Result 2
 
@@ -78,6 +82,9 @@ adb shell am broadcast -a es.igarciadelamo.nfctest.TAP -p <pkg> -f 32 \
 - `readOnly` must be a JSON boolean, not `"true"`.
 - `valueBase64` must be valid base64 and the message must stay under 16 KiB.
 - `mode` must be `auto`, `reader`, `foreground` or `implicit`.
+- Optional `tag_behavior` must be a string: `discovery_only` or `ndef_read`.
+  It is a request extra, not a JSON field. Null, wrong-type and unknown values
+  are rejected instead of reverting to discovery-only behavior.
 - The enable-result override accepts only `enabled`, `nfc_disabled`,
   `no_adapter` or `passthrough`.
 
@@ -136,6 +143,10 @@ usually name it:
 - **`startActivity` failed:** the destination may be missing, not exported, or
   blocked by a background restriction. Check the resolved intent in logcat.
 - **Dispatch threw:** the `cause` in `DeliveryResult` is the original exception.
+- **Unsupported NDEF-read API:** opt-in reads support API 26, 30, 34, 35 and 36
+  only. Other APIs fail with an explicit message; use discovery-only tags or a
+  verified API. Do not relax hidden-API settings: that does not extend support.
+  An internal-protocol self-check failure also stops delivery, with no fallback.
 
 `NfcReader.enable()` has its own result, not a delivery result:
 `ENABLED`, `NO_ADAPTER`, `NFC_DISABLED` or `ERROR`. `ERROR` means the platform
@@ -207,6 +218,10 @@ does not. See
 - `REFLECTION`: calls the hidden `Tag.createMockTag`. The default hidden API
   policy can filter it, especially on API 35.
 - `AUTO`: tries PARCEL, self-checks, then REFLECTION.
+
+That fallback applies to discovery-only tags. With `TagBehavior.NDEF_READ`,
+`AUTO` uses only the service-backed Parcel path and validates connect/read/close;
+`REFLECTION` is explicitly unsupported. No policy changes are needed for reads.
 
 If a test uses `REFLECTION` explicitly and the method is filtered, it throws
 `IllegalStateException` with a hint. On a disposable test emulator:

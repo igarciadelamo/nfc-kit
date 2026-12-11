@@ -49,10 +49,14 @@ public final class es/igarciadelamo/nfctest/NfcKit {
 	public static final fun overrideNextEnableResult (Les/igarciadelamo/nfctest/EnableOverride;)V
 	public static final fun tap (Les/igarciadelamo/nfctest/TagSpec;)Les/igarciadelamo/nfctest/DeliveryResult;
 	public static final fun tap (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static final fun tap (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;Les/igarciadelamo/nfctest/TagBehavior;)Les/igarciadelamo/nfctest/DeliveryResult;
 	public static final fun tap (Ljava/lang/String;)Les/igarciadelamo/nfctest/DeliveryResult;
 	public static final fun tap (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static final fun tap (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;Les/igarciadelamo/nfctest/TagBehavior;)Les/igarciadelamo/nfctest/DeliveryResult;
 	public static synthetic fun tap$default (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static synthetic fun tap$default (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/DeliveryMode;Les/igarciadelamo/nfctest/TagBehavior;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
 	public static synthetic fun tap$default (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
+	public static synthetic fun tap$default (Ljava/lang/String;Les/igarciadelamo/nfctest/DeliveryMode;Les/igarciadelamo/nfctest/TagBehavior;ILjava/lang/Object;)Les/igarciadelamo/nfctest/DeliveryResult;
 }
 
 public final class es/igarciadelamo/nfctest/NfcTestInitProvider : android/content/ContentProvider {
@@ -71,6 +75,7 @@ public final class es/igarciadelamo/nfctest/NfcTestLaunchActivity : android/app/
 	public static final field EXTRA_NO_DESTINATION Ljava/lang/String;
 	public static final field EXTRA_TAG Ljava/lang/String;
 	public static final field EXTRA_TAG_B64 Ljava/lang/String;
+	public static final field EXTRA_TAG_BEHAVIOR Ljava/lang/String;
 	public fun <init> ()V
 	public fun onCreate (Landroid/os/Bundle;)V
 }
@@ -86,6 +91,7 @@ public final class es/igarciadelamo/nfctest/NfcTestReceiver : android/content/Br
 	public static final field EXTRA_RESULT Ljava/lang/String;
 	public static final field EXTRA_TAG Ljava/lang/String;
 	public static final field EXTRA_TAG_B64 Ljava/lang/String;
+	public static final field EXTRA_TAG_BEHAVIOR Ljava/lang/String;
 	public fun <init> ()V
 	public fun onReceive (Landroid/content/Context;Landroid/content/Intent;)V
 }
@@ -93,10 +99,20 @@ public final class es/igarciadelamo/nfctest/NfcTestReceiver : android/content/Br
 public final class es/igarciadelamo/nfctest/NfcTestReceiver$Companion {
 }
 
+public final class es/igarciadelamo/nfctest/TagBehavior : java/lang/Enum {
+	public static final field DISCOVERY_ONLY Les/igarciadelamo/nfctest/TagBehavior;
+	public static final field NDEF_READ Les/igarciadelamo/nfctest/TagBehavior;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/igarciadelamo/nfctest/TagBehavior;
+	public static fun values ()[Les/igarciadelamo/nfctest/TagBehavior;
+}
+
 public final class es/igarciadelamo/nfctest/TagFactory {
 	public static final field INSTANCE Les/igarciadelamo/nfctest/TagFactory;
 	public static final fun create ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;)Landroid/nfc/Tag;
+	public static final fun create ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;Les/igarciadelamo/nfctest/TagBehavior;)Landroid/nfc/Tag;
 	public static synthetic fun create$default ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;ILjava/lang/Object;)Landroid/nfc/Tag;
+	public static synthetic fun create$default ([BLandroid/nfc/NdefMessage;ZLes/igarciadelamo/nfctest/TagStrategy;Les/igarciadelamo/nfctest/TagBehavior;ILjava/lang/Object;)Landroid/nfc/Tag;
 }
 
 public abstract interface class es/igarciadelamo/nfctest/TagRecord {
@@ -177,6 +193,7 @@ public final class es/igarciadelamo/nfctest/TagSpecException : java/lang/Illegal
 public final class es/igarciadelamo/nfctest/TagSpecNdefKt {
 	public static final fun toNdefMessage (Les/igarciadelamo/nfctest/TagSpec;)Landroid/nfc/NdefMessage;
 	public static final fun toTag (Les/igarciadelamo/nfctest/TagSpec;)Landroid/nfc/Tag;
+	public static final fun toTag (Les/igarciadelamo/nfctest/TagSpec;Les/igarciadelamo/nfctest/TagBehavior;)Landroid/nfc/Tag;
 }
 
 public final class es/igarciadelamo/nfctest/TagSpecParser {

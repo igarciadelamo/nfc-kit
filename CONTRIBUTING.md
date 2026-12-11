@@ -12,9 +12,10 @@ Security issues must be reported privately, as described in
 ## What the project does
 
 NFC Kit injects fake NFC tags into a **debug build of your own app**. It is not
-HCE, it cannot send tags to another app or a release APK, and current libraries
-do not implement NDEF reading or writing. Optional simulated reads are
-[planned, not implemented](docs/ROADMAP.md#simulated-ndef-reads). See the
+HCE, it cannot send tags to another app or a release APK, and published `0.4.0`
+does not implement NDEF reading or writing. The source now implements optional
+[simulated reads, not yet released](README.md#6-opt-in-to-simulated-ndef-reads-unreleased).
+Writes and transceive remain out of scope. See the
 [README](README.md#known-limitations) and
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full picture.
 
@@ -75,10 +76,10 @@ emulator. Run them locally when you change delivery, lifecycle or parcel code:
 `maxConcurrentDevices=1` in `gradle.properties` keeps one emulator running at a
 time. The `REFLECTION` tag strategy needs `hidden_api_policy=1` while the
 emulator boots; without it those cases are skipped rather than failed.
-The test-only Binder NDEF experiment requires normal hidden-API enforcement
+The NDEF read contract tests require normal hidden-API enforcement
 and fails on relaxed images. Run REFLECTION contrasts separately; use a fresh
-Android home for the experiment/full suite if an existing snapshot has a
-relaxed policy. See [the experiment commands](docs/VERIFICATION.md#ndef-read-feasibility-experiment-78).
+Android home for the contract/full suite if an existing snapshot has a
+relaxed policy. See [verification commands](docs/VERIFICATION.md#opt-in-ndef-read-implementation-79).
 
 Never report a device test as passing unless you actually ran it. Say "not run:
 no emulator available" when that is the case.

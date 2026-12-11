@@ -138,6 +138,34 @@ public object NfcKit {
         runtime().dispatcher.dispatch(spec, mode)
 
     /**
+     * Parses [json] and injects one tag with explicit [behavior].
+     *
+     * Equivalent to adb `--es tag_behavior ndef_read` for [TagBehavior.NDEF_READ].
+     * The JSON schema is unchanged. The option is per tap, never global.
+     * Unsupported APIs return [DeliveryResult.CODE_UNEXPECTED] with a clear
+     * message; no discovery-only fallback is applied. Delivery success does
+     * not imply successful app processing: await and assert the consumed payload.
+     *
+     * @throws TagSpecException for invalid JSON.
+     * @throws IllegalStateException if the debug runtime is not installed.
+     */
+    @JvmStatic
+    public fun tap(json: String, mode: DeliveryMode = DeliveryMode.AUTO, behavior: TagBehavior): DeliveryResult =
+        tap(TagSpecParser.parse(json), mode, behavior)
+
+    /**
+     * Injects [spec] with explicit, per-tag [behavior]. Existing overloads stay
+     * discovery-only. NDEF_READ supports NDEF connect/read/close, not writing or
+     * transceive, on the API levels documented by [TagFactory.create]. Copies
+     * share immutable data but have independent platform connection state.
+     *
+     * @throws IllegalStateException if the debug runtime is not installed.
+     */
+    @JvmStatic
+    public fun tap(spec: TagSpec, mode: DeliveryMode = DeliveryMode.AUTO, behavior: TagBehavior): DeliveryResult =
+        runtime().dispatcher.dispatch(spec, mode, behavior)
+
+    /**
      * Forces the result of the next `NfcReader.enable` call in this process.
      *
      * The override is consumed by that call and then reverts to

@@ -23,9 +23,10 @@ and device verification record.
 
 ## After 0.4.0
 
-Optional in-memory NDEF reads are accepted scope for `0.x`, but are not yet
-implemented or released. [#79](https://github.com/igarciadelamo/nfc-kit/issues/79)
-tracks implementation; see [the decision below](#simulated-ndef-reads).
+Optional in-memory NDEF reads are implemented in source for `0.x` through
+[#79](https://github.com/igarciadelamo/nfc-kit/issues/79), but not yet released.
+Published `0.4.0` remains discovery-only. See [the decision below](#simulated-ndef-reads)
+and [activation and operations](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased).
 
 Other candidates, not commitments:
 
@@ -96,16 +97,24 @@ The implementation contract is:
   validate API 26, 30, 34, 35 and 36 with normal hidden-API settings before
   publishing support. Document unverified OEM/physical-device behaviour.
 
-[#79](https://github.com/igarciadelamo/nfc-kit/issues/79) owns activation,
-operation/error semantics, ownership of parceled copies and complete reader
-delivery tests. The experiment remains in test sources; there is no new public
-strategy, JSON switch or working opt-in in the current libraries.
+[#79](https://github.com/igarciadelamo/nfc-kit/issues/79) implements
+`TagBehavior.NDEF_READ`, the per-request adb `tag_behavior` option and
+`--ndef-read` in the script. Original overloads and the JSON schema are preserved;
+the production `nfc-reader` API is unchanged. This is unreleased source, not a
+feature available in `0.4.0`. The protocol self-checks connect/read/close and
+does not fall back to discovery or reflection when reads were requested.
 
-Until that work ships, use the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
+Each tag owns immutable message storage. Parcel copies share its Binder but
+start disconnected and own their platform connection state. Separate copies
+can read concurrently in the same process; do not share a single `Tag` across
+threads. Closing one copy does not invalidate another. Cross-process service
+calls are rejected. See [protocol notes](PARCEL_LAYOUTS.md#simulated-ndef-read-protocol).
+
+On published `0.4.0`, use the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
 to test a connect-based app's processing code. Reader injection still requires
 `NfcReaders`; adopting it and adapting adapter-availability guards in Txoka is a
 separate consumer integration step. The read interface leaves real tag I/O
-untested, so it is not equivalent to the future contract.
+untested, so it is not equivalent to the optional NDEF-read implementation.
 
 This narrows the previous blanket exclusion of NDEF I/O. The
 [#48 technology decision](https://github.com/igarciadelamo/nfc-kit/issues/48)
