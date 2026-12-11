@@ -108,6 +108,32 @@ The workflow passed for the `0.4.0` release on **2026-12-07** (API 34,
 8m 18s); the first successful run was on 2026-12-06. The local GMD matrix above
 remains the authoritative full-API verification.
 
+## Release 0.5.0
+
+First release with optional, in-memory NDEF reads. Default injection remains
+discovery-only; existing APIs, tag JSON and `nfc-reader` are unchanged.
+
+| Check | Result |
+| --- | --- |
+| Tag | `v0.5.0`, annotated, at `78dfe57` on `main` |
+| GitHub Release | <https://github.com/igarciadelamo/nfc-kit/releases/tag/v0.5.0> |
+| Release workflow | [run 48807774039](https://github.com/igarciadelamo/nfc-kit/actions/runs/48807774039), success in 1m 45s |
+| Assets | `nfc-reader-release.aar` (8,874 B), `nfc-test-release.aar` (96,155 B), `sample-debug.apk` (956,124 B), `SHA256SUMS` (259 B) |
+| Checksums | `shasum -a 256 -c SHA256SUMS`: all OK |
+| JitPack `nfc-reader` | POM HTTP 200 |
+| JitPack `nfc-test` | POM HTTP 200 |
+| JitPack build | `status: ok`, JDK 21, commit `78dfe57`, modules `nfc-reader` and `nfc-test` |
+| GitHub Pages | <https://igarciadelamo.github.io/nfc-kit/>, HTTP 200; API docs [run 48808399213](https://github.com/igarciadelamo/nfc-kit/actions/runs/48808399213) |
+
+The first API docs attempt failed before building because Maven Central returned
+`429 Too Many Requests` while resolving Dokka 2.3.0 plugins. The rerun succeeded;
+no source or configuration change was needed.
+
+JitPack POMs:
+
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-reader/0.5.0/nfc-reader-0.5.0.pom>
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-test/0.5.0/nfc-test-0.5.0.pom>
+
 ## Release 0.4.0
 
 | Check | Result |
@@ -139,9 +165,9 @@ JitPack POMs:
 - The device workflow still runs only API 34; the five-API matrix is local.
 - Each API uses one AOSP GMD image; this does not prove OEM hidden-API or real
   reader-mode behavior.
-- The `v0.4.0` Release workflow ran successfully and its assets were
-  checksum-verified. The API docs workflow also deployed successfully to GitHub
-  Pages.
+- The `v0.4.0` and `v0.5.0` Release workflows ran successfully and their
+  assets were checksum-verified. The API docs workflow deployed successfully
+  to GitHub Pages for both releases.
 
 ## NDEF-read feasibility experiment (#78)
 
