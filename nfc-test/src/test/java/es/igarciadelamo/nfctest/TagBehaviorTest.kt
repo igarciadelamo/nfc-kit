@@ -26,8 +26,8 @@ class TagBehaviorTest {
 
     @Test
     fun onlyVerifiedApiLevelsAreAccepted() {
-        for (sdk in listOf(26, 30, 34, 35, 36)) NdefReadService.requireSupportedSdk(sdk)
-        for (sdk in listOf(25, 27, 28, 29, 31, 32, 33, 37, 100)) {
+        for (sdk in listOf(26, 30, 34, 35, 36, 37)) NdefReadService.requireSupportedSdk(sdk)
+        for (sdk in listOf(25, 27, 28, 29, 31, 32, 33, 38, 100)) {
             val error = assertThrows(UnsupportedOperationException::class.java) {
                 NdefReadService.requireSupportedSdk(sdk)
             }

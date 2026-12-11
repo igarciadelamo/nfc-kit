@@ -74,7 +74,7 @@ public object TagFactory {
      * Creates a tag with explicit operations, leaving the original overload unchanged.
      *
      * [TagBehavior.NDEF_READ] uses Parcel only (AUTO is accepted), never reflection.
-     * It supports API 26, 30, 34, 35 and 36, snapshots [ndef], and self-checks
+     * It supports API 26, 30, 34, 35, 36 and 37, snapshots [ndef], and self-checks
      * connect/read/close before returning. No writes or transceive are supported;
      * [readOnly] remains metadata only. Parcel copies have independent connections.
      *
