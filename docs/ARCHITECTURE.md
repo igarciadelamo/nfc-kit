@@ -134,7 +134,7 @@ issue before implementing it.
 ```kotlin
 NfcKit.tap(spec, DeliveryMode.READER)
 NfcKit.tap(json, DeliveryMode.AUTO)
-NfcKit.tap(spec, DeliveryMode.READER, TagBehavior.NDEF_READ) // unreleased opt-in
+NfcKit.tap(spec, DeliveryMode.READER, TagBehavior.NDEF_READ) // since 0.5.0
 NfcKit.overrideNextEnableResult(EnableOverride.NO_ADAPTER)
 ```
 
@@ -146,7 +146,7 @@ cold start there.
 
 ## Optional simulated NDEF reads
 
-Unreleased `TagBehavior.NDEF_READ` is a per-tag option, independent of delivery
+Since `0.5.0`, `TagBehavior.NDEF_READ` is a per-tag option, independent of delivery
 mode. The equivalent TAP/trampoline string extra is `tag_behavior=ndef_read`;
 the script forwards it with `--ndef-read`. Existing calls and missing options
 remain `DISCOVERY_ONLY`. The JSON and `nfc-reader` API are unchanged.
@@ -168,7 +168,7 @@ Tag object; wrappers for that object share platform state. The service holds no
 global tag registry and rejects requests from another process.
 
 This is memory-backed simulation, not RF or HCE. See the
-[public activation/operations contract](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+[public activation/operations contract](../README.md#6-opt-in-to-simulated-ndef-reads)
 and [wire-protocol notes](PARCEL_LAYOUTS.md#simulated-ndef-read-protocol).
 
 ## Delivery and lifecycle

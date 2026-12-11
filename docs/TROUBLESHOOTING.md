@@ -63,7 +63,7 @@ The request succeeded, but the UI may still look unchanged:
 - Check that the Activity under test is the one you think is resumed; another
   Activity may be on top.
 - A default tag cannot connect/read. For a connect-based callback, use the
-  unreleased [NDEF-read opt-in](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased),
+  [NDEF-read opt-in](../README.md#6-opt-in-to-simulated-ndef-reads) (`0.5.0`),
   or the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
   on older artifacts. Result `1` is not proof of a successful read.
 
@@ -256,7 +256,7 @@ Activity runs in another process:
 - that Activity is not tracked for foreground/implicit delivery;
 - its `enable()` call uses `RealNfcReader`, not the injectable one.
 
-There is no multi-process support in 0.4.0. See
+There is no multi-process support in 0.5.0. See
 [ARCHITECTURE.md](ARCHITECTURE.md#startup-and-process-support) and
 [ROADMAP.md](ROADMAP.md).
 

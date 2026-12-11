@@ -201,7 +201,7 @@ is not a transport for Binder objects. Results and remaining gaps are in the
 
 ## Simulated NDEF read protocol
 
-**Unreleased implementation, #79.** `NdefReadService` now lives in
+**Implemented in 0.5.0, #79.** `NdefReadService` now lives in
 `:nfc-test/src/main/.../internal`; the experiment's duplicate Binder has been
 removed. `NdefReadTagTest` exercises this actual implementation. Existing public
 factory/tap overloads remain discovery-only; new overloads take `TagBehavior`.
@@ -236,5 +236,5 @@ rejected; the injector still supports only its default process.
 `ndefWrite` returns `ERROR_IO`, so a connected platform `Ndef` throws
 `IOException`, even when metadata says writable. Other operations/non-NDEF
 connections fail explicitly. No writes, transceive, formatting, make-read-only,
-RF or HCE are implemented. See [activation and errors](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+RF or HCE are implemented. See [activation and errors](../README.md#6-opt-in-to-simulated-ndef-reads)
 and [implementation verification](VERIFICATION.md#opt-in-ndef-read-implementation-79).

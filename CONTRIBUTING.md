@@ -12,9 +12,8 @@ Security issues must be reported privately, as described in
 ## What the project does
 
 NFC Kit injects fake NFC tags into a **debug build of your own app**. It is not
-HCE, it cannot send tags to another app or a release APK, and published `0.4.0`
-does not implement NDEF reading or writing. The source now implements optional
-[simulated reads, not yet released](README.md#6-opt-in-to-simulated-ndef-reads-unreleased).
+HCE, it cannot send tags to another app or a release APK, and releases before `0.5.0` do not implement NDEF reading or writing. Since
+`0.5.0`, optional [simulated reads](README.md#6-opt-in-to-simulated-ndef-reads) are available.
 Writes and transceive remain out of scope. See the
 [README](README.md#known-limitations) and
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full picture.
