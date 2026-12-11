@@ -265,6 +265,20 @@ Attach the `NfcTest` lines, the exact command, the result code, the API level an
 whether the app is a debug build when reporting an issue. The issue template asks
 for the same details.
 
+## ActivityScenario teardown
+
+If `ActivityScenario.close()` throws:
+
+```
+Activity never becomes requested state "[DESTROYED]" (last lifecycle transition = "PAUSED")
+```
+
+and logcat shows `Activity lifecycle changed event received but ignored because
+the intent does not match` under the `ActivityScenario` tag, the Activity called
+`setIntent()` in `onNewIntent()`. Delivery succeeded; this is an `androidx.test`
+limitation. Restore the launch intent before closing. See
+[TESTING.md](TESTING.md#activityscenario-teardown-after-setintent).
+
 ## Programmatic API
 
 `NfcKit.tap(...)` throws `IllegalStateException` when the runtime is not

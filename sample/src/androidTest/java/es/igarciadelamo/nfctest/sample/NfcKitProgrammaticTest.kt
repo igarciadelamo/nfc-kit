@@ -27,12 +27,15 @@ import org.junit.runner.RunWith
  *
  * This works because `androidTest` code runs in the sample app process, where
  * `NfcTestInitProvider` installed the runtime before `Application.onCreate`.
+ *
+ * `IntentActivity` calls `setIntent()` in `onNewIntent()`; [ScenarioTracker]
+ * restores the launch intent before closing. See `docs/TESTING.md`.
  */
 @RunWith(AndroidJUnit4::class)
 class NfcKitProgrammaticTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val scenarios = mutableListOf<ActivityScenario<*>>()
+    private val scenarios = ScenarioTracker()
 
     @Before
     fun prepare() {
@@ -43,9 +46,9 @@ class NfcKitProgrammaticTest {
 
     @After
     fun closeActivities() {
-        finishAllActivities()
-        scenarios.reversed().forEach { runCatching { it.close() } }
-        scenarios.clear()
+        // Close first: the tracker needs each Activity alive to restore its
+        // launch intent before ActivityScenario sees teardown events.
+        scenarios.closeAll()
         finishAllActivities()
         ReceivedTags.clear()
     }
@@ -112,11 +115,7 @@ class NfcKitProgrammaticTest {
         return text
     }
 
-    private fun <A : android.app.Activity> launch(activity: Class<A>): ActivityScenario<A> {
-        val scenario = ActivityScenario.launch(activity)
-        scenarios += scenario
-        return scenario
-    }
+    private fun <A : android.app.Activity> launch(activity: Class<A>): ActivityScenario<A> = scenarios.launch(activity)
 
     private fun finishAllActivities() {
         instrumentation.runOnMainSync {

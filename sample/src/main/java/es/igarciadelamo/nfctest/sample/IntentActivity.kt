@@ -40,6 +40,8 @@ class IntentActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // ActivityScenario matches lifecycle events against the launch intent.
+        // Tests must restore it before close(); see docs/TESTING.md.
         setIntent(intent)
         handleIntent(intent, "onNewIntent")
     }

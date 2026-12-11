@@ -123,6 +123,14 @@ an `androidTest` source set; no adb call is needed. A `com.android.test` module
 runs in its own process and cannot see the app's runtime, so it must use adb or
 cold start. See [Tap from test code](../README.md#5-tap-from-test-code).
 
+### Why does `ActivityScenario.close()` time out after a foreground tap?
+
+Because the Activity calls `setIntent()` in `onNewIntent()`. `ActivityScenario`
+matches lifecycle events against the launch intent, so it ignores every later
+event and never sees `ON_DESTROY`; the tag is still delivered. Restore the launch
+intent before closing. See
+[ActivityScenario teardown after `setIntent()`](TESTING.md#activityscenario-teardown-after-setintent).
+
 ### Why do foreground and implicit delivery need a resumed Activity?
 
 Android 10+ blocks background activity starts. The dispatcher deliberately
