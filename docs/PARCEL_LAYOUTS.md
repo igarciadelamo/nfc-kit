@@ -117,6 +117,18 @@ identical between `android14-release` and `android16-release` at review time.
 
 Status: **VERIFIED in source**.
 
+## API 37 (Android 17)
+
+Source:
+<https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android17-release/framework/java/android/nfc/Tag.java>
+
+Same `writeToParcel` and same `createMockTag` signature as API 34. `INfcTag.aidl`
+has the same declaration order as API 36. `ParcelLayoutDiagnosticTest` on the
+GMD AOSP API 37 image re-serialized the layout: **428 bytes, byte-for-byte
+identical**.
+
+Status: **VERIFIED in source and empirically**.
+
 ## `Ndef` and `NfcA` extras
 
 Compared with `Ndef.java` and `NfcA.java` from the same branches:
@@ -147,9 +159,10 @@ layout with a Tag created by `Tag.createMockTag` and with the output of
 | 34 | 420 B | byte-for-byte identical | `(byte[], int[], Bundle[], long)` |
 | 35 | 420 B | byte-for-byte identical | not observed (hidden API blocked) |
 | 36 | 428 B | byte-for-byte identical | `(byte[], int[], Bundle[], long)` |
+| 37 | 428 B | byte-for-byte identical | not observed (hidden API blocked) |
 
 Run on GMD AOSP emulators (Pixel 6): API 26 on 2026-11-25, API 30/34/36 on
-2026-11-20, API 35 on 2026-12-06. The hand-written layout and the platform
+2026-11-20, API 35 on 2026-12-06 and API 37 on 2026-12-11. The hand-written layout and the platform
 round-trip matched byte-for-byte on every API. REFLECTION is unavailable under
 the default hidden API policy on API 35, so those cases are skipped; PARCEL and
 AUTO pass. The current full matrix is in [VERIFICATION.md](VERIFICATION.md).
@@ -187,10 +200,11 @@ the descriptor also avoids a null dereference in API 26 `queryLocalInterface`.
 Transaction order was reviewed in AOSP `INfcTag.aidl` for
 [API 26](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/java/android/nfc/INfcTag.aidl),
 [API 30](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/core/java/android/nfc/INfcTag.aidl),
-[API 34](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/core/java/android/nfc/INfcTag.aidl)
-and [API 36](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android16-release/framework/java/android/nfc/INfcTag.aidl).
+[API 34](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/core/java/android/nfc/INfcTag.aidl),
+[API 36](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android16-release/framework/java/android/nfc/INfcTag.aidl)
+and [API 37](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android17-release/framework/java/android/nfc/INfcTag.aidl).
 The protocol is internal and remains a maintenance risk even without reflection.
-Both the original fixture and the implemented read mode allow only the five API
+Both the original fixture and the implemented read mode allow only the six API
 levels in the project's device matrix.
 
 Tests verify platform connection state, a live read distinct from the discovery
@@ -201,7 +215,7 @@ is not a transport for Binder objects. Results and remaining gaps are in the
 
 ## Simulated NDEF read protocol
 
-**Implemented in 0.5.0, #79.** `NdefReadService` now lives in
+**Implemented in 0.5.0 (#79); API 37 added in 0.5.1 (#84).** `NdefReadService` now lives in
 `:nfc-test/src/main/.../internal`; the experiment's duplicate Binder has been
 removed. `NdefReadTagTest` exercises this actual implementation. Existing public
 factory/tap overloads remain discovery-only; new overloads take `TagBehavior`.
@@ -220,7 +234,7 @@ marker and public `NdefMessage.writeToParcel`. Argument lengths/handles are
 checked rather than ignoring unexpected fields. A protocol mismatch therefore
 fails creation/operation, not a plausible-looking cached read. Transaction
 numbers are private Android details and can change with platform/Mainline/OEM
-updates. The allowlist is exactly API 26, 30, 34, 35 and 36; it does not imply
+updates. The allowlist is exactly API 26, 30, 34, 35, 36 and 37; it does not imply
 support for intervening versions or a guarantee for every OEM on those APIs.
 
 Each service keeps a private NDEF byte snapshot and creates a fresh message for

@@ -30,8 +30,8 @@
 >   use `getCachedNdefMessage()` for discovery data.
 > - NFC-A / Type 2 tags only.
 
-> **0.5.0:** adds optional [simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads).
-> Discovery-only injection remains the default.
+> **0.5.1:** optional [simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads) now cover
+> API 26, 30, 34, 35, 36 and 37. Discovery-only injection remains the default.
 
 ## Try it in 2 minutes
 
@@ -59,8 +59,8 @@ To use NFC Kit in your own app, add the JitPack repository (see
 [JitPack](#jitpack)) and these dependencies:
 
 ```kotlin
-implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.0")
-debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.0")
+implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.1")
+debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.1")
 ```
 
 ## Demo
@@ -152,8 +152,8 @@ code: it is the reader-mode facade plus the `NfcReaders` swap point that
 
 - JDK 17. This is the minimum and the version CI uses; newer JDKs work locally.
 - Android SDK with `compileSdk` 37 to build this repository.
-- AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34, 35
-  and 36 images for the main matrix.
+- AOSP API 26 system image for the compatibility suite, and AOSP API 30, 34, 35,
+  36 and 37 images for the main matrix.
 
 The published `:nfc-reader` AAR merges the `NFC` permission and declares
 `android.hardware.nfc` with `required="false"`, so consumers do not declare them
@@ -170,6 +170,7 @@ library never forces NFC hardware filtering.
 | 34 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
 | 35 | Verified | 2026-12-06, `:nfc-test:api35DebugAndroidTest` |
 | 36 | Verified | 2026-12-05, `allDevicesGroupAndroidTest` |
+| 37 | Verified | 2026-12-11, `:nfc-test:api37DebugAndroidTest` and per-module API 37 suites |
 
 The repository builds with `compileSdk` 37. The AARs declare `minCompileSdk` 30,
 so consumer apps can compile with API 30 or newer.
@@ -222,7 +223,8 @@ class MyActivity : Activity() {
 The current injected tag supports discovery metadata, not `connect()`-based
 reads by default. If your callback connects to the tag, see the
 [reader troubleshooting and app-owned read interface](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
-`0.5.0` adds [explicit simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads).
+`0.5.0` added [explicit simulated NDEF reads](#6-opt-in-to-simulated-ndef-reads);
+`0.5.1` extends them to API 37.
 
 ### 3. Send a tag
 
@@ -374,7 +376,8 @@ teardown events and `close()` times out; see
 
 ### 6. Opt in to simulated NDEF reads
 
-**New in `0.5.0`.** The app under test must include `nfc-test` 0.5.0; a newer
+**New in `0.5.0`, API 37 since `0.5.1`.** The app under test must include
+`nfc-test` 0.5.1; a newer
 script cannot enable reads in an older APK.
 The option belongs to each injection request, not to the tag JSON or a global
 setting:
@@ -399,7 +402,7 @@ platform tags, reader flags or release builds. Unknown/wrong-type values return
 result `2`. On unverified APIs, requested NDEF reads return `5` with an explicit
 message; no cached-data or reflection fallback is applied.
 
-**Supported APIs: 26, 30, 34, 35 and 36 only.** `NDEF_READ` uses a private Android
+**Supported APIs: 26, 30, 34, 35, 36 and 37 only.** `NDEF_READ` uses a private Android
 Binder protocol, so other API levels are deliberately rejected, even between
 these versions. OEM/physical-device stacks remain unverified.
 
@@ -506,12 +509,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.0")
-    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.0")
+    implementation("com.github.igarciadelamo.nfc-kit:nfc-reader:0.5.1")
+    debugImplementation("com.github.igarciadelamo.nfc-kit:nfc-test:0.5.1")
 }
 ```
 
-`0.5.0` is the latest published version. The strategy for `0.x` and the
+`0.5.1` is the latest published version. The strategy for `0.x` and the
 `1.0.0` Maven Central plan are documented in
 [docs/PUBLISHING.md](docs/PUBLISHING.md). Pushing a `vX.Y.Z` tag runs the
 [Release workflow](.github/workflows/release.yml), which validates the version,
@@ -574,7 +577,7 @@ for pull requests. The full managed-device matrix still runs locally:
 ```
 
 `compatGroupAndroidTest` runs the library tests on API 26, the `minSdk` floor;
-`allDevicesGroupAndroidTest` runs the main matrix on API 30, 34, 35 and 36.
+`allDevicesGroupAndroidTest` runs the main matrix on API 30, 34, 35, 36 and 37.
 Use `:nfc-test:api35DebugAndroidTest` for the focused API 35 check.
 
 To check the published artifacts locally:
@@ -603,11 +606,12 @@ command, use the per-API task names:
 ./gradlew :nfc-test:api34DebugAndroidTest
 ./gradlew :nfc-test:api35DebugAndroidTest
 ./gradlew :nfc-test:api36DebugAndroidTest
+./gradlew :nfc-test:api37DebugAndroidTest
 ```
 
 The same pattern applies to `:nfc-reader`, `:sample` and `:sample-e2e`. The
 `compatGroupAndroidTest` alias runs API 26; `allDevicesGroupAndroidTest` runs
-API 30, 34, 35 and 36.
+API 30, 34, 35, 36 and 37.
 
 </details>
 
@@ -621,7 +625,7 @@ API 30, 34, 35 and 36.
 - **Discovery-only by default.** The injected `Tag` carries discovery
   metadata (`id`, `techList`, `cachedNdefMessage`) but has no `INfcTag`, so
   `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail. Use
-  `getCachedNdefMessage()` for the discovery payload. `0.5.0` adds [opt-in simulated
+  `getCachedNdefMessage()` for the discovery payload. `0.5.1` adds [opt-in simulated
   reads](#6-opt-in-to-simulated-ndef-reads), not real NFC I/O;
   [connect-based apps can use an app-owned read interface today](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be

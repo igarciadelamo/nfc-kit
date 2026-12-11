@@ -63,7 +63,7 @@ The request succeeded, but the UI may still look unchanged:
 - Check that the Activity under test is the one you think is resumed; another
   Activity may be on top.
 - A default tag cannot connect/read. For a connect-based callback, use the
-  [NDEF-read opt-in](../README.md#6-opt-in-to-simulated-ndef-reads) (`0.5.0`),
+  [NDEF-read opt-in](../README.md#6-opt-in-to-simulated-ndef-reads) (`0.5.0`, API 37 since `0.5.1`),
   or the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
   on older artifacts. Result `1` is not proof of a successful read.
 
@@ -143,7 +143,7 @@ usually name it:
 - **`startActivity` failed:** the destination may be missing, not exported, or
   blocked by a background restriction. Check the resolved intent in logcat.
 - **Dispatch threw:** the `cause` in `DeliveryResult` is the original exception.
-- **Unsupported NDEF-read API:** opt-in reads support API 26, 30, 34, 35 and 36
+- **Unsupported NDEF-read API:** opt-in reads support API 26, 30, 34, 35, 36 and 37
   only. Other APIs fail with an explicit message; use discovery-only tags or a
   verified API. Do not relax hidden-API settings: that does not extend support.
   An internal-protocol self-check failure also stops delivery, with no fallback.
@@ -256,7 +256,7 @@ Activity runs in another process:
 - that Activity is not tracked for foreground/implicit delivery;
 - its `enable()` call uses `RealNfcReader`, not the injectable one.
 
-There is no multi-process support in 0.5.0. See
+There is no multi-process support in 0.5.1. See
 [ARCHITECTURE.md](ARCHITECTURE.md#startup-and-process-support) and
 [ROADMAP.md](ROADMAP.md).
 

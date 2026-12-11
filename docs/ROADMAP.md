@@ -5,32 +5,35 @@ questions have one answer.
 
 ## Status
 
-- `0.3.0`, `0.4.0` and `0.5.0` are published on GitHub and JitPack and are
-  treated as immutable: do not move or delete a published tag.
+- `0.3.0`, `0.4.0`, `0.5.0` and `0.5.1` are published on GitHub and JitPack and
+  are treated as immutable: do not move or delete a published tag.
 - The public API is expected to stabilise at `1.0.0`. Until then, `0.x` minor
   releases may add features and change the debug-only `:nfc-test` surface.
 
-## Released (0.5.0)
+## Released (0.5.1)
 
-1. ~~Add opt-in, in-memory NDEF reads through
-   [#79](https://github.com/igarciadelamo/nfc-kit/issues/79).~~
-2. ~~Run the full device matrix on API 26, 30, 34, 35 and 36 and record the
-   results in [VERIFICATION.md](VERIFICATION.md#opt-in-ndef-read-implementation-79).~~
+1. ~~Add API 37 to the simulated NDEF-read allowlist and managed-device matrix
+   through [#84](https://github.com/igarciadelamo/nfc-kit/issues/84).~~
 
-Published on 2026-12-11. It adds optional simulated NDEF reads; discovery-only
-injection remains the default. See [the decision below](#simulated-ndef-reads)
-and [activation and operations](../README.md#6-opt-in-to-simulated-ndef-reads).
+Published on 2026-12-11. No protocol or default-behavior change; see the
+[API 37 verification](VERIFICATION.md#api-37-support-84).
+
+### 0.5.0
+
+Published on 2026-12-11. Added optional in-memory NDEF reads through
+[#79](https://github.com/igarciadelamo/nfc-kit/issues/79); discovery-only
+injection remains the default. See [the decision below](#simulated-ndef-reads).
 
 ### 0.4.0
 
 Published on 2026-12-07 with the launch documentation, legal/scope decisions,
 release workflow and launch assets. See the [changelog](../CHANGELOG.md).
 
-## After 0.5.0
+## After 0.5.1
 
 The next consumer step is adopting `NfcReaders` and the NDEF-read opt-in in
 Txoka, together with adapter-availability guards. That integration is tracked
-outside this library and is not required for the `0.5.0` release.
+outside this library and is not required for the `0.5.1` release.
 
 Other candidates, not commitments:
 
@@ -75,7 +78,7 @@ app needs to branch on `techList` and accepts discovery-only behaviour.
 ## Simulated NDEF reads
 
 **Decision for `0.x` (2026-12-11, [#76](https://github.com/igarciadelamo/nfc-kit/issues/76)):
-pursue optional, in-memory NDEF reads. Implemented and released in `0.5.0`.**
+pursue optional, in-memory NDEF reads. Implemented in `0.5.0`; API 37 added in `0.5.1`.**
 
 The [#78 experiment](https://github.com/igarciadelamo/nfc-kit/issues/78) exercised
 platform `Ndef.connect()` → `getNdefMessage()` → `close()` on AOSP API 26, 35
@@ -96,14 +99,14 @@ The implementation contract is:
 - Do not expand process support or initially simulate tag loss/configurable
   read errors. Metadata such as `isWritable` is not a promise of write support.
 - Guard the internal Binder protocol, fail clearly on unsupported versions and
-  validate API 26, 30, 34, 35 and 36 with normal hidden-API settings before
+  validate API 26, 30, 34, 35, 36 and 37 with normal hidden-API settings before
   publishing support. Document unverified OEM/physical-device behaviour.
 
 [#79](https://github.com/igarciadelamo/nfc-kit/issues/79) implements
 `TagBehavior.NDEF_READ`, the per-request adb `tag_behavior` option and
 `--ndef-read` in the script. Original overloads and the JSON schema are preserved;
-the production `nfc-reader` API is unchanged. It shipped in `0.5.0`. The
-protocol self-checks connect/read/close and
+the production `nfc-reader` API is unchanged. It shipped in `0.5.0`, with API 37
+added in `0.5.1`. The protocol self-checks connect/read/close and
 does not fall back to discovery or reflection when reads were requested.
 
 Each tag owns immutable message storage. Parcel copies share its Binder but

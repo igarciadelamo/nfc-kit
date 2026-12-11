@@ -11,6 +11,20 @@ and this project adheres to a `0.x` versioning policy:
   documentation updates.
 - The public API is expected to stabilise at `1.0.0`.
 
+## [0.5.1] - 2026-12-11
+
+### Added
+
+- Simulated NDEF reads now support API 37 (Android 17), extending the opt-in
+  `TagBehavior.NDEF_READ` and adb `tag_behavior=ndef_read` allowlist from API 26,
+  30, 34, 35 and 36. The internal protocol and Parcel layout are unchanged.
+- The managed-device matrix includes API 37.
+
+### Documentation
+
+- API 37 was verified in AOSP source and with the contract and full module suites
+  on an AOSP 4 KB GMD image and a 16 KB Play Store emulator.
+
 ## [0.5.0] - 2026-12-11
 
 ### Added
@@ -199,6 +213,7 @@ and this project adheres to a `0.x` versioning policy:
 - Sample app, UiAutomator cold-start test and `scripts/nfc-tap.sh`.
 - JitPack publishing for `nfc-reader` and `nfc-test`.
 
+[0.5.1]: https://github.com/igarciadelamo/nfc-kit/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/igarciadelamo/nfc-kit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/igarciadelamo/nfc-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/igarciadelamo/nfc-kit/compare/v0.2.2...v0.3.0
