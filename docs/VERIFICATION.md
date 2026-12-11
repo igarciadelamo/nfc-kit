@@ -109,6 +109,32 @@ The workflow passed for the `0.4.0` release on **2026-12-07** (API 34,
 8m 18s); the first successful run was on 2026-12-06. The local GMD matrix above
 remains the authoritative full-API verification.
 
+## Release 0.5.1
+
+Adds API 37 to the simulated NDEF-read allowlist and managed-device matrix. No
+protocol, public API or default-behavior change.
+
+| Check | Result |
+| --- | --- |
+| Tag | `v0.5.1`, annotated, at `3197af2` on `main` |
+| GitHub Release | <https://github.com/igarciadelamo/nfc-kit/releases/tag/v0.5.1> |
+| Release workflow | [run 48862778034](https://github.com/igarciadelamo/nfc-kit/actions/runs/48862778034), success in 2m 48s after one rerun |
+| Assets | `nfc-reader-release.aar` (8,874 B), `nfc-test-release.aar` (96,157 B), `sample-debug.apk` (956,140 B), `SHA256SUMS` (259 B) |
+| Checksums | `shasum -a 256 -c SHA256SUMS`: all OK |
+| JitPack `nfc-reader` | POM HTTP 200 |
+| JitPack `nfc-test` | POM HTTP 200 |
+| JitPack build | `status: ok`, JDK 21, commit `3197af2`, modules `nfc-reader` and `nfc-test` |
+| GitHub Pages | <https://igarciadelamo.github.io/nfc-kit/>, HTTP 200; API docs [run 48863998277](https://github.com/igarciadelamo/nfc-kit/actions/runs/48863998277) |
+
+The first Release run failed before building the assets because Maven Central
+returned `429 Too Many Requests` for Robolectric's native runtime. The rerun
+succeeded; no source or configuration change was needed.
+
+JitPack POMs:
+
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-reader/0.5.1/nfc-reader-0.5.1.pom>
+- <https://jitpack.io/com/github/igarciadelamo/nfc-kit/nfc-test/0.5.1/nfc-test-0.5.1.pom>
+
 ## Release 0.5.0
 
 First release with optional, in-memory NDEF reads. Default injection remains
@@ -166,8 +192,8 @@ JitPack POMs:
 - The device workflow still runs only API 34; the five-API matrix is local.
 - Each API uses one AOSP GMD image; this does not prove OEM hidden-API or real
   reader-mode behavior. API 37 was also run on a 16 KB Play Store emulator.
-- The `v0.4.0` and `v0.5.0` Release workflows ran successfully and their
-  assets were checksum-verified. The API docs workflow deployed successfully
+- The `v0.4.0`, `v0.5.0` and `v0.5.1` Release workflows ran successfully and
+  their assets were checksum-verified. The API docs workflow deployed successfully
   to GitHub Pages for both releases.
 
 ## NDEF-read feasibility experiment (#78)
@@ -345,6 +371,7 @@ remain unverified.
 
 | Date | Scope | Result |
 | --- | --- | --- |
+| 2026-12-11 | API 37, AOSP GMD 4 KB and Play Store 16 KB | All four modules; 104 tests, 14 skipped, 0 failures on each |
 | 2026-11-25 | API 26 compatibility baseline | `:nfc-test` 46/46 passed |
 | 2026-11-20 | API 30/34/36 pre-D baseline | `:nfc-test` 45/45 passed on each |
 | 2026-12-07 | 0.4.0 release, API 35 | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8 |
