@@ -70,6 +70,15 @@ class NfcKitTest {
         assertEquals(EnableResult.ENABLED, NfcReaders.get().enable(activity, TagCallback { }))
     }
 
+    @Test
+    @Config(sdk = [33])
+    fun unsupportedReadApiReturnsFailureWithoutDiscoveryFallback() {
+        val result = NfcKit.tap(JSON, DeliveryMode.READER, TagBehavior.NDEF_READ)
+        assertEquals(DeliveryResult.CODE_UNEXPECTED, result.code)
+        assertTrue(result.message.contains("API 33"))
+        assertTrue(result.message.contains("no fallback"))
+    }
+
     private companion object {
         const val JSON =
             """{"uid":"01020304","readOnly":false,"records":[{"type":"uri","value":"https://example.com"}]}"""

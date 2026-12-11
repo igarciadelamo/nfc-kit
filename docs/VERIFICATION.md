@@ -19,20 +19,21 @@ the libraries target Java 17 and `minSdk 26`.
 
 | Target | Command | Last successful run | Result |
 | --- | --- | --- | --- |
-| JVM | `./gradlew testDebugUnitTest` | 2026-12-07, `9411846` | `:nfc-test` 86, `:nfc-reader` 2; 0 failures |
-| API 26 | `:nfc-test:compatGroupAndroidTest` | 2026-11-25 | 46/46 passed |
-| API 30 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
-| API 34 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
-| API 35 | `:nfc-reader:api35DebugAndroidTest`, `:nfc-test:api35DebugAndroidTest`, `:sample:api35DebugAndroidTest`, `:sample-e2e:api35DebugAndroidTest` | 2026-12-07, `02e7fed` | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8; 0 failures |
-| API 36 | `:nfc-test:allDevicesGroupAndroidTest` | 2026-11-20 | 45/45 passed (pre-D baseline) |
+| JVM | `./gradlew testDebugUnitTest` | 2026-12-11, #79 source | `:nfc-test` 92, `:nfc-reader` 2; 0 failures |
+| API 26 | `api26DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 0 skips |
+| API 30 | `api30DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
+| API 34 | `api34DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
+| API 35 | `api35DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
+| API 36 | `api36DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
 | CI device workflow | API 34 connected suites | 2026-12-07, [run 47855098012](https://github.com/igarciadelamo/nfc-kit/actions/runs/47855098012) | All four modules passed in 8m 18s |
 
-The API 30/34/36 rows are the last recorded runs for those APIs; they predate
-the Block D tests. The API 35 row is the current reference and was run on the
-0.4.0 release branch (`02e7fed`). The API 35 run used the local GMD device
-definition added in Block B.
+Each current device row covers `nfc-test`, `sample`, `sample-e2e` and `nfc-reader`,
+not just a filtered NDEF-read suite. Counts include skipped tests. See
+[the #79 record](#opt-in-ndef-read-implementation-79) for per-module counts and
+commands. These are unreleased source results, not results for a new published
+artifact. The `0.4.0` reference run (`02e7fed`) is preserved below.
 
-On API 35, `ParcelLayoutDiagnosticTest` reported **420 bytes** and a
+In the `0.4.0` API 35 run, `ParcelLayoutDiagnosticTest` reported **420 bytes** and a
 byte-for-byte match between the hand-written layout and the platform
 `Tag.writeToParcel` round-trip. The 14 skipped `:nfc-test` cases are the explicit
 `REFLECTION` strategy; the default hidden API policy blocks
@@ -129,22 +130,25 @@ JitPack POMs:
 
 ## Known gaps
 
-- API 30, 34 and 36 were not rerun after the Block D test additions; the last
-  recorded results are the pre-D 45/45 baseline.
-- API 35 `REFLECTION` is skipped under the default hidden API policy.
+- Explicit `REFLECTION` is skipped on API 30, 34, 35 and 36 under normal hidden
+  API policy; the new read-mode contract tests are not skipped.
 - Physical devices and OEM NFC stacks are not covered; GMD images have no NFC
   adapter, so reader-mode tests expect `NO_ADAPTER`.
 - Multi-process apps and `singleTask` destinations are not covered.
-- `NfcKit.tap` is verified in the app's `androidTest` process on API 35 only; a
-  `com.android.test` module must still use adb by design.
-- `:sample-e2e` is run by the device workflow on API 34, not on every API level.
-- The API 35 run is a single GMD image; it does not prove OEM hidden-API or
-  reader-mode behaviour.
+- `NfcKit.tap` runs in the app's `androidTest` process; a `com.android.test`
+  module must still use adb by design. Both routes were run on all five local APIs.
+- The device workflow still runs only API 34; the five-API matrix is local.
+- Each API uses one AOSP GMD image; this does not prove OEM hidden-API or real
+  reader-mode behavior.
 - The `v0.4.0` Release workflow ran successfully and its assets were
   checksum-verified. The API docs workflow also deployed successfully to GitHub
   Pages.
 
 ## NDEF-read feasibility experiment (#78)
+
+Historical record from PR #80; its reproduction commands require that source
+revision. #79 replaces the prototype with the actual library service and
+`NdefReadTagTest`. See [current implementation commands below](#opt-in-ndef-read-implementation-79).
 
 **2026-12-11, test-source prototype for [#78](https://github.com/igarciadelamo/nfc-kit/issues/78),
 not released support.** The experiment lives entirely in `:nfc-test/src/androidTest`;
@@ -196,20 +200,97 @@ release guard passed with:
 reflected constructor. This evidence supports the
 [limited `0.x` read scope decision](ROADMAP.md#simulated-ndef-reads);
 [#79](https://github.com/igarciadelamo/nfc-kit/issues/79) tracks implementation.
-The experiment does not ship read support. API 30/34 runtime checks, real/OEM
-devices, tag-loss and I/O-error simulation, concurrent access to copies of one
-tag, full reader-lifecycle/adb delivery and Txoka integration remain unverified.
-The callback test invokes
-`TagCallback` on a worker directly; it is not a Txoka end-to-end test.
+The experiment did not ship read support. At that point API 30/34 runtime
+checks, real/OEM devices, error simulation, concurrent copies, complete reader
+delivery and Txoka integration were unverified. Its callback test invoked
+`TagCallback` on a worker directly, not the registered delivery path. The #79
+record below supersedes those source-validation gaps where explicitly tested;
+Txoka and real hardware remain unverified.
 
 See [the Binder protocol notes](PARCEL_LAYOUTS.md#binder-backed-ndef-read-experiment)
 for operations and version assumptions. The JSON, published AARs and supported
 tag technologies are not expanded by this experiment.
 
+## Opt-in NDEF-read implementation (#79)
+
+The unreleased implementation is exercised by `NdefReadTagTest` (actual factory,
+service, connection/error and concurrent-copy contracts) and the sample's
+`NdefReadInjectionTest` (registered `NfcReaders` callback, programmatic and adb
+delivery, consumed NDEF bytes and return to default behavior). The sample's
+ordinary callback remains discovery-based; the integration tests register an
+app-style connect/read/close callback through the public facade. Txoka itself
+has not been migrated or verified.
+
+Full regression suites include default reader/foreground/implicit delivery and
+cold start. The cold-start suite also checks opt-in metadata delivery and an
+invalid behavior, not a connect-based cold-start consumer. Binder-preserving
+Parcel copies and reads are checked separately by the contract suite.
+
+**2026-12-11:** all 20 module/API suites completed successfully in **12m 39s**,
+using a fresh Android home and normal hidden-API settings. XML reports and
+contract-test logs were checked for every API; all three policy settings were
+unset (`null`) on all five images.
+
+| AOSP API | `nfc-test` | `sample` | `sample-e2e` | `nfc-reader` |
+| --- | --- | --- | --- | --- |
+| 26 | 62 passed | 28 passed | 10 passed | 4 passed |
+| 30 | 48 passed, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+| 34 | 48 passed, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+| 35 | 48 passed, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+| 36 | 48 passed, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+
+Total: **464 passed, 56 existing REFLECTION skips, 0 failures/errors**. All 16
+NDEF-read contract tests and all 7 reader injection/consumption tests ran and
+passed on every API, without skips. The complete suites were run, not just
+those new classes.
+
+Run the matrix on normal-policy images. To avoid previously relaxed snapshots,
+use a new `ANDROID_USER_HOME`, set `ANDROID_AVD_HOME` to its `avd` child, and run
+with `--no-daemon`. For each API in `26 30 34 35 36`, the commands are:
+
+```bash
+./gradlew --no-daemon :nfc-test:api${API}DebugAndroidTest \
+  :sample:api${API}DebugAndroidTest :sample-e2e:api${API}DebugAndroidTest \
+  :nfc-reader:api${API}DebugAndroidTest
+```
+
+All tasks may be supplied to one Gradle invocation; the project limits devices
+to one at a time. For focused checks, use separate invocations per module:
+
+```bash
+./gradlew :nfc-test:api35DebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=es.igarciadelamo.nfctest.NdefReadTagTest
+./gradlew :sample:api35DebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=es.igarciadelamo.nfctest.sample.NdefReadInjectionTest
+```
+
+Do not pass both classes to both modules: each test APK contains only its own
+tests. Contract tests log all three hidden-API policies and reject relaxed
+settings; no reflection or hidden-API overrides are used. OEM/physical devices,
+RF/HCE interoperability and secondary-process use remain unverified/unsupported.
+This implementation is not present in the published `0.4.0` artifacts.
+
+Local checks on 2026-12-11 also passed:
+
+```bash
+./gradlew spotlessCheck testDebugUnitTest apiCheck assembleDebug assembleRelease \
+  assembleDebugAndroidTest lint :sample:verifyReleaseHasNoNfcTest
+shellcheck scripts/*.sh
+```
+
+JVM reports contain 92 `nfc-test` and 2 `nfc-reader` tests, with no failures or
+skips. The API dump is additive only in `nfc-test`; every previous declaration
+is retained and the `nfc-reader` dump is unchanged. A host-side smoke test with
+a fake adb passed five checks: default/opt-in option forwarding for both
+broadcast and cold start, and `--help` advertising `--ndef-read`. Real adb
+delivery/consumption is covered by `NdefReadInjectionTest`, not that host fake.
+
 ## Previous runs
 
 | Date | Scope | Result |
 | --- | --- | --- |
+| 2026-11-25 | API 26 compatibility baseline | `:nfc-test` 46/46 passed |
+| 2026-11-20 | API 30/34/36 pre-D baseline | `:nfc-test` 45/45 passed on each |
 | 2026-12-07 | 0.4.0 release, API 35 | `:nfc-reader` 4, `:nfc-test` 46 (14 skipped), `:sample` 21, `:sample-e2e` 8 |
 | 2026-12-06 | 0.3.0 launch, API 35 | `:nfc-reader` 2, `:nfc-test` 46 (14 skipped), `:sample` 13, `:sample-e2e` 8 |
 | 2026-12-07 | Post-launch C2, API 35 | `:nfc-test` 46 (14 skipped), `:sample` 14, `:sample-e2e` 8 |

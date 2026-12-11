@@ -6,8 +6,10 @@ import android.nfc.tech.Ndef
 import android.nfc.tech.NfcA
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
+import es.igarciadelamo.nfctest.internal.NdefReadService
 import es.igarciadelamo.nfctest.internal.ParcelLayout
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Modifier
@@ -19,10 +21,11 @@ import java.lang.reflect.Modifier
  * hand-written Parcel or produced by the hidden `Tag.createMockTag` factory.
  *
  * This remains public test API, together with [TagSpec], [TagSpecParser] and
- * [NfcKit]. The tag is discovery-only: it carries an id, tech list and NDEF
+ * [NfcKit]. By default the tag is discovery-only: it carries an id, tech list and NDEF
  * metadata, but has no real `INfcTag`. Prefer [TagStrategy.PARCEL] or
  * [TagStrategy.AUTO]; [TagStrategy.REFLECTION] is a best-effort fallback, not a
- * stability guarantee.
+ * stability guarantee. The overload accepting [TagBehavior] can explicitly
+ * enable simulated, in-memory NDEF reads without changing this default.
  */
 public object TagFactory {
 
@@ -65,13 +68,48 @@ public object TagFactory {
         ndef: NdefMessage,
         readOnly: Boolean = false,
         strategy: TagStrategy = TagStrategy.AUTO,
+    ): Tag = create(uid, ndef, readOnly, strategy, TagBehavior.DISCOVERY_ONLY)
+
+    /**
+     * Creates a tag with explicit operations, leaving the original overload unchanged.
+     *
+     * [TagBehavior.NDEF_READ] uses Parcel only (AUTO is accepted), never reflection.
+     * It supports API 26, 30, 34, 35 and 36, snapshots [ndef], and self-checks
+     * connect/read/close before returning. No writes or transceive are supported;
+     * [readOnly] remains metadata only. Parcel copies have independent connections.
+     *
+     * @throws UnsupportedOperationException for an unsupported API or REFLECTION
+     * with NDEF_READ. No discovery-only fallback is applied.
+     * @throws IllegalArgumentException for an invalid UID or NDEF message.
+     * @throws IllegalStateException if a tag or its operations fail self-check.
+     */
+    @JvmStatic
+    public fun create(
+        uid: ByteArray,
+        ndef: NdefMessage,
+        readOnly: Boolean = false,
+        strategy: TagStrategy = TagStrategy.AUTO,
+        behavior: TagBehavior,
     ): Tag {
         require(uid.size in VALID_UID_LENGTHS) {
             "uid must be 4, 7 or 10 bytes, got ${uid.size}"
         }
         require(ndef.records.isNotEmpty()) { "NDEF message must contain at least one record" }
         require(ndef.toByteArray().isNotEmpty()) { "NDEF message must not be empty" }
-        return createInternal(uid, ndef, readOnly, strategy)
+        if (behavior == TagBehavior.DISCOVERY_ONLY) return createInternal(uid, ndef, readOnly, strategy)
+        NdefReadService.requireSupportedSdk(Build.VERSION.SDK_INT)
+        if (strategy == TagStrategy.REFLECTION) {
+            throw UnsupportedOperationException("NDEF_READ requires PARCEL or AUTO; REFLECTION cannot attach a service")
+        }
+        val tag = createWithParcel(uid, ndef, readOnly, NdefReadService(ndef))
+        check(selfCheck(tag, uid, ndef, readOnly) == null) { "NDEF_READ tag metadata failed self-check" }
+        Ndef.get(tag)!!.use { technology ->
+            technology.connect()
+            check(technology.ndefMessage?.toByteArray().contentEquals(ndef.toByteArray())) {
+                "NDEF_READ Binder failed read self-check on API ${Build.VERSION.SDK_INT}"
+            }
+        }
+        return tag
     }
 
     /**
@@ -123,13 +161,13 @@ public object TagFactory {
         )
     }
 
-    private fun createWithParcel(uid: ByteArray, ndef: NdefMessage?, readOnly: Boolean): Tag {
+    private fun createWithParcel(uid: ByteArray, ndef: NdefMessage?, readOnly: Boolean, service: IBinder? = null): Tag {
         val techCodes = techCodesFor(ndef)
         val extras = techExtrasFor(ndef, readOnly)
         val parcel = Parcel.obtain()
         try {
             ParcelLayout.forSdkInt(Build.VERSION.SDK_INT)
-                .writeToParcel(parcel, uid, techCodes, extras)
+                .writeToParcel(parcel, uid, techCodes, extras, service)
             parcel.setDataPosition(0)
             return Tag.CREATOR.createFromParcel(parcel)
         } finally {

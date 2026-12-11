@@ -158,17 +158,18 @@ AUTO pass. The current full matrix is in [VERIFICATION.md](VERIFICATION.md).
 
 [Issue #78](https://github.com/igarciadelamo/nfc-kit/issues/78) investigates the
 scope question in [#76](https://github.com/igarciadelamo/nfc-kit/issues/76).
-**This is a test-source prototype, not a supported tag strategy or a change to
-the discovery-only contract.**
+**Historical test-source prototype from PR #80.** It did not change the default
+discovery-only contract. #79 promotes the necessary mechanics into the optional
+[NDEF-read protocol below](#simulated-ndef-read-protocol).
 
 The Parcel format can carry a tag service: write `isMock = 0` followed by
 `writeStrongBinder(service)`. `Tag.CREATOR` then calls
-`INfcTag.Stub.asInterface` internally. The current library writer omits the
+`INfcTag.Stub.asInterface` internally. The discovery-only writer omits the
 Binder deliberately; a reflected `Tag` constructor is not intrinsically
 required to attach one.
 
-`BinderNdefTag` in `:nfc-test/src/androidTest` supplies a local `Binder` whose
-`onTransact` implements the minimum `INfcTag.aidl` wire protocol. It uses no
+The original `BinderNdefTag` in PR #80 supplied a local `Binder` whose
+`onTransact` implemented the minimum `INfcTag.aidl` wire protocol. It used no
 reflection and no direct references to the hidden interface. Attaching a null
 owner with the `android.nfc.INfcTag` descriptor forces the platform proxy path;
 the descriptor also avoids a null dereference in API 26 `queryLocalInterface`.
@@ -189,10 +190,51 @@ Transaction order was reviewed in AOSP `INfcTag.aidl` for
 [API 34](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/core/java/android/nfc/INfcTag.aidl)
 and [API 36](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android16-release/framework/java/android/nfc/INfcTag.aidl).
 The protocol is internal and remains a maintenance risk even without reflection.
-The fixture only allows the five API levels in the project's device matrix.
+Both the original fixture and the implemented read mode allow only the five API
+levels in the project's device matrix.
 
 Tests verify platform connection state, a live read distinct from the discovery
 cache, a worker-thread callback, independent tags, rejected operations and a
 Binder-preserving Parcel round trip. They do not use `Parcel.marshall()`, which
 is not a transport for Binder objects. Results and remaining gaps are in the
 [experiment verification record](VERIFICATION.md#ndef-read-feasibility-experiment-78).
+
+## Simulated NDEF read protocol
+
+**Unreleased implementation, #79.** `NdefReadService` now lives in
+`:nfc-test/src/main/.../internal`; the experiment's duplicate Binder has been
+removed. `NdefReadTagTest` exercises this actual implementation. Existing public
+factory/tap overloads remain discovery-only; new overloads take `TagBehavior`.
+There is no change to the tag JSON or production `nfc-reader` API.
+
+`TagParcelLayout.writeToParcel` takes an optional Binder. With no Binder its
+output is unchanged, including service handle `0` and `isMock = 1`. With a
+service it writes handle `1`, cookie `0` on API 34+, `isMock = 0` and the Binder.
+The factory checks the API allowlist **before** constructing that service,
+rejects explicit REFLECTION, and self-checks metadata plus connect/read/close.
+No read-mode failure falls back to discovery or reflection.
+
+The operation table above describes the implemented subset. Boolean replies
+use the compatible AIDL integer encoding; reads use the nullable Parcelable
+marker and public `NdefMessage.writeToParcel`. Argument lengths/handles are
+checked rather than ignoring unexpected fields. A protocol mismatch therefore
+fails creation/operation, not a plausible-looking cached read. Transaction
+numbers are private Android details and can change with platform/Mainline/OEM
+updates. The allowlist is exactly API 26, 30, 34, 35 and 36; it does not imply
+support for intervening versions or a guarantee for every OEM on those APIs.
+
+Each service keeps a private NDEF byte snapshot and creates a fresh message for
+each read. It has no shared connection flag: Android's `Tag`/technology wrappers
+enforce connection preconditions. A Parcel copy starts disconnected and shares
+only immutable service data, so separate copies can read concurrently; closing
+one copy does not disconnect another. Concurrent access to one Tag instance is
+not supported. Timeout reset/reconnect are no-ops needed for safe platform
+`close()`, not emulated hardware sessions. Tag loss and configurable I/O errors
+are not simulated. Requests originating outside the creating app process are
+rejected; the injector still supports only its default process.
+
+`ndefWrite` returns `ERROR_IO`, so a connected platform `Ndef` throws
+`IOException`, even when metadata says writable. Other operations/non-NDEF
+connections fail explicitly. No writes, transceive, formatting, make-read-only,
+RF or HCE are implemented. See [activation and errors](../README.md#6-opt-in-to-simulated-ndef-reads-unreleased)
+and [implementation verification](VERIFICATION.md#opt-in-ndef-read-implementation-79).

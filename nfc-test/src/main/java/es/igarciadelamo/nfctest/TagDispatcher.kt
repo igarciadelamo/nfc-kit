@@ -19,9 +19,13 @@ internal class TagDispatcher(
 
     private val resolver = NfcIntentResolver(context)
 
-    fun dispatch(spec: TagSpec, mode: DeliveryMode): DeliveryResult {
+    fun dispatch(
+        spec: TagSpec,
+        mode: DeliveryMode,
+        behavior: TagBehavior = TagBehavior.DISCOVERY_ONLY,
+    ): DeliveryResult {
         val tag = try {
-            spec.toTag()
+            spec.toTag(behavior)
         } catch (e: Exception) {
             return unexpectedFailure("tag creation failed", e)
         }
@@ -36,7 +40,7 @@ internal class TagDispatcher(
 
             else -> mode
         }
-        Log.i(NfcTestRuntime.LOG_TAG, "dispatching tag, requested=$mode effective=$effective")
+        Log.i(NfcTestRuntime.LOG_TAG, "dispatching tag, requested=$mode effective=$effective behavior=$behavior")
 
         return when (effective) {
             DeliveryMode.READER -> deliverToReader(tag)

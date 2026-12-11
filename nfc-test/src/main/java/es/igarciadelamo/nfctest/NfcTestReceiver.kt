@@ -79,14 +79,16 @@ public class NfcTestReceiver : BroadcastReceiver() {
             "missing tag extra (tag or tag_b64)",
         )
 
+        val behavior: TagBehavior
         val spec = try {
+            behavior = intent.tagBehavior()
             TagSpecParser.parse(json)
         } catch (e: TagSpecException) {
             return DeliveryResult(DeliveryResult.CODE_INVALID_TAG, e.message.orEmpty(), e)
         }
 
         return try {
-            NfcTestRuntime.dispatcher.dispatch(spec, mode)
+            NfcTestRuntime.dispatcher.dispatch(spec, mode, behavior)
         } catch (e: Exception) {
             TagDispatcher.unexpectedFailure("dispatch failed", e)
         }
@@ -111,6 +113,9 @@ public class NfcTestReceiver : BroadcastReceiver() {
         public const val EXTRA_TAG: String = "tag"
         public const val EXTRA_TAG_B64: String = "tag_b64"
         public const val EXTRA_MODE: String = "mode"
+
+        /** Optional per-tag operations: `discovery_only` (default) or `ndef_read`. */
+        public const val EXTRA_TAG_BEHAVIOR: String = "tag_behavior"
 
         /** One of `enabled`, `nfc_disabled`, `no_adapter` or `passthrough`. */
         public const val EXTRA_RESULT: String = "result"

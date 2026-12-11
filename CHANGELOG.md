@@ -11,6 +11,28 @@ and this project adheres to a `0.x` versioning policy:
   documentation updates.
 - The public API is expected to stabilise at `1.0.0`.
 
+## [Unreleased]
+
+### Added
+
+- Explicit, per-tag `TagBehavior.NDEF_READ` in `nfc-test` supports simulated
+  in-memory NDEF connect/read/close. Use the new `NfcKit.tap` overloads,
+  `spec.toTag(behavior)` or `TagFactory.create(..., behavior = ...)`; existing
+  overloads remain discovery-only and binary compatible.
+- adb TAP and cold-start requests accept `tag_behavior=ndef_read`; the helper
+  script exposes it as `--ndef-read`. Unknown values are invalid requests (`2`);
+  unsupported Android versions fail tag creation (`5`) without fallback.
+- Readable tags support only API 26, 30, 34, 35 and 36 via a guarded local Binder
+  protocol, with no reflection or hidden-API policy changes. Immutable messages
+  are shared by Parcel copies; connection state is independent per Tag copy.
+
+### Limitations
+
+- No writes, transceive, formatting, HCE, tag-loss/read-error simulation or new
+  technologies. The original `readOnly`/`isWritable` metadata is unchanged and
+  does not imply write support. Only same-process reads are supported; OEM and
+  physical-device behavior remains unverified.
+
 ## [0.4.0] - 2026-12-07
 
 ### Breaking

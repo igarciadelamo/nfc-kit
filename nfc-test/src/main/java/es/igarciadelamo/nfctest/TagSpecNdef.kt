@@ -31,3 +31,16 @@ public fun TagSpec.toTag(): Tag = TagFactory.create(
     readOnly = readOnly,
     strategy = TagStrategy.AUTO,
 )
+
+/**
+ * Fabricates a tag with explicit operations. [TagBehavior.NDEF_READ] enables
+ * in-memory NDEF connect/read/close on supported APIs, never real tag I/O.
+ *
+ * @throws UnsupportedOperationException when NDEF_READ is requested on an unsupported API.
+ */
+public fun TagSpec.toTag(behavior: TagBehavior): Tag = TagFactory.create(
+    uid = uid,
+    ndef = toNdefMessage(),
+    readOnly = readOnly,
+    behavior = behavior,
+)
