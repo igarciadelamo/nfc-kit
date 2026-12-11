@@ -32,6 +32,12 @@ tag has no real `INfcTag`, so `Ndef.connect()`, `Ndef.getNdefMessage()`,
 reported metadata; it does not make a write succeed. Read the discovery payload
 with `getCachedNdefMessage()`.
 
+Optional simulated reads are [accepted scope for `0.x`](ROADMAP.md#simulated-ndef-reads),
+tracked in [#79](https://github.com/igarciadelamo/nfc-kit/issues/79), but are not
+implemented or available in the published libraries. The test-source Binder
+experiment is not a public API. For a connect-based reader today, use the
+[app-owned read interface below](#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
+
 ### Do I need root?
 
 No. A debuggable app, `adb` and the `android.permission.DUMP` permission that
@@ -83,6 +89,60 @@ Only reader-mode code needs the facade: call `NfcReaders.get().enable(...)` from
 `onResume` and `disable(...)` from `onPause`. Foreground and implicit delivery
 reuse the NFC handling and intent filters the app already has. See the
 [README quickstart](../README.md#2-read-tags-through-the-facade).
+
+### Why does my reader callback receive a tag but not its message?
+
+Current injected tags are discovery-only. A callback that calls
+`Ndef.get(tag).connect()` fails before a subsequent `getNdefMessage()` can read
+anything. If the app catches the exception, the symptom can be a successful tap
+with no UI update. Delivery result `1` confirms delivery/launch, not successful
+reading or processing by the app.
+
+Until [simulated NDEF reads](ROADMAP.md#simulated-ndef-reads) ship, keep Android
+I/O behind an app-owned interface. For example, these types belong to the app,
+not NFC Kit:
+
+```kotlin
+import android.nfc.NdefMessage
+import android.nfc.Tag
+import android.nfc.tech.Ndef
+
+fun interface NdefSource {
+    fun read(tag: Tag): NdefMessage?
+}
+
+class PlatformNdefSource : NdefSource {
+    override fun read(tag: Tag): NdefMessage? = Ndef.get(tag)?.use { ndef ->
+        ndef.connect()
+        ndef.ndefMessage
+    }
+}
+
+// Put this implementation in the app's test sources/test-specific wiring.
+class CachedTestNdefSource : NdefSource {
+    override fun read(tag: Tag): NdefMessage? = Ndef.get(tag)?.cachedNdefMessage
+}
+```
+
+Have the reader callback call the injected `source.read(tag)` and pass its
+result into the app's existing processing function. Use `PlatformNdefSource`
+normally, handling I/O errors as before; inject `CachedTestNdefSource` only in
+tests that consume fabricated tags. Reader callbacks run off the main thread,
+where the platform I/O belongs. Assert the processed message/UI, not just the
+injection result.
+
+This tests callback wiring and downstream processing, **not** the platform
+connect/read/close implementation or real NFC interoperability. Cached data is
+the discovery snapshot, not a fresh read. Do not fall back to the cache after a
+real connection error, or silently replace the reader for every debug build;
+either would hide failures on real tags.
+
+Reader injection still needs `NfcReaders.get().enable(...)`/`disable(...)`.
+Calling `NfcAdapter.enableReaderMode()` directly bypasses injection. Also avoid
+returning before the facade is enabled solely because the real adapter is
+missing or off: use its `EnableResult`, while guarding unrelated hardware/HCE
+calls separately. App-side integration, including Txoka's, is distinct from
+the library's planned read support.
 
 ### Why does `enable()` return `ENABLED` by default in debug?
 
