@@ -153,3 +153,46 @@ Run on GMD AOSP emulators (Pixel 6): API 26 on 2026-11-25, API 30/34/36 on
 round-trip matched byte-for-byte on every API. REFLECTION is unavailable under
 the default hidden API policy on API 35, so those cases are skipped; PARCEL and
 AUTO pass. The current full matrix is in [VERIFICATION.md](VERIFICATION.md).
+
+## Binder-backed NDEF read experiment
+
+[Issue #78](https://github.com/igarciadelamo/nfc-kit/issues/78) investigates the
+scope question in [#76](https://github.com/igarciadelamo/nfc-kit/issues/76).
+**This is a test-source prototype, not a supported tag strategy or a change to
+the discovery-only contract.**
+
+The Parcel format can carry a tag service: write `isMock = 0` followed by
+`writeStrongBinder(service)`. `Tag.CREATOR` then calls
+`INfcTag.Stub.asInterface` internally. The current library writer omits the
+Binder deliberately; a reflected `Tag` constructor is not intrinsically
+required to attach one.
+
+`BinderNdefTag` in `:nfc-test/src/androidTest` supplies a local `Binder` whose
+`onTransact` implements the minimum `INfcTag.aidl` wire protocol. It uses no
+reflection and no direct references to the hidden interface. Attaching a null
+owner with the `android.nfc.INfcTag` descriptor forces the platform proxy path;
+the descriptor also avoids a null dereference in API 26 `queryLocalInterface`.
+
+| AIDL transaction | Prototype response |
+| --- | --- |
+| `connect` | Success for NDEF only; other technologies return `ERROR_NOT_SUPPORTED`. |
+| `isNdef`, `isPresent` | True for the fixture's service handle. |
+| `ndefRead` | The fixture's in-memory `NdefMessage`. |
+| `resetTimeouts`, `reconnect` | Successful no-ops required by platform `close()`. |
+| `isTagUpToDate` | Whether the supplied cookie matches the fixture. |
+| `ndefWrite` | `ERROR_IO`, translated to `IOException` by platform `Ndef`. |
+| Other operations, including `transceive` | Explicit `UnsupportedOperationException`. |
+
+Transaction order was reviewed in AOSP `INfcTag.aidl` for
+[API 26](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/java/android/nfc/INfcTag.aidl),
+[API 30](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/core/java/android/nfc/INfcTag.aidl),
+[API 34](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/core/java/android/nfc/INfcTag.aidl)
+and [API 36](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/android16-release/framework/java/android/nfc/INfcTag.aidl).
+The protocol is internal and remains a maintenance risk even without reflection.
+The fixture only allows the five API levels in the project's device matrix.
+
+Tests verify platform connection state, a live read distinct from the discovery
+cache, a worker-thread callback, independent tags, rejected operations and a
+Binder-preserving Parcel round trip. They do not use `Parcel.marshall()`, which
+is not a transport for Binder objects. Results and remaining gaps are in the
+[experiment verification record](VERIFICATION.md#ndef-read-feasibility-experiment-78).

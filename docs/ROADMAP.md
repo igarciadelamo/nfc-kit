@@ -23,7 +23,11 @@ and device verification record.
 
 ## After 0.4.0
 
-These are candidates, not commitments:
+Optional in-memory NDEF reads are accepted scope for `0.x`, but are not yet
+implemented or released. [#79](https://github.com/igarciadelamo/nfc-kit/issues/79)
+tracks implementation; see [the decision below](#simulated-ndef-reads).
+
+Other candidates, not commitments:
 
 - Re-run API 30, 34 and 36 after the new programmatic and override tests, and
   record the results in the verification matrix.
@@ -50,10 +54,11 @@ What was evaluated:
   in [PARCEL_LAYOUTS.md](PARCEL_LAYOUTS.md).
 - `MifareUltralight` and the NfcB/F/V technologies can expose discovery metadata
   if the matching tech code and extras are supplied. `IsoDep` can be listed too.
-- None of them has a real `INfcTag`. `connect()`, `transceive()` and any NDEF
-  read/write still fail, so an app that actually talks to the tag will fail
-  after discovery. Fabricating a tech list without that limitation would be
-  misleading.
+- The published factory supplies no `INfcTag`. `connect()`, `transceive()` and
+  NDEF read/write still fail, so an app that talks to the tag fails after
+  discovery. Fabricating more technologies without an operations contract would
+  be misleading. The later NDEF-read decision below does not add technologies
+  or general-purpose communication.
 - Each technology needs its own extras and self-check; a wrong Bundle can make
   `Ndef.get(tag)` or a technology property throw instead of reporting a clear
   result.
@@ -63,6 +68,48 @@ message, max size, writability and type. Expanding it safely means per-tech
 self-checks and an explicit "discovery only, no transceive" contract. That is a
 feature with a real design cost, not a JSON field. Revisit only when a concrete
 app needs to branch on `techList` and accepts discovery-only behaviour.
+
+## Simulated NDEF reads
+
+**Decision for `0.x` (2026-12-11, [#76](https://github.com/igarciadelamo/nfc-kit/issues/76)):
+pursue optional, in-memory NDEF reads. Accepted scope is not shipped support.**
+
+The [#78 experiment](https://github.com/igarciadelamo/nfc-kit/issues/78) exercised
+platform `Ndef.connect()` → `getNdefMessage()` → `close()` on AOSP API 26, 35
+and 36 without reflection or relaxed hidden-API enforcement. A local Binder can
+be attached through `Tag.CREATOR`; a reflected constructor is not required.
+This is evidence for a small read contract, not for emulating an NFC stack. See
+[verification](VERIFICATION.md#ndef-read-feasibility-experiment-78) and
+[protocol notes](PARCEL_LAYOUTS.md#binder-backed-ndef-read-experiment).
+
+The implementation contract is:
+
+- Explicit opt-in in debug-only `:nfc-test`. Keep discovery-only injection as
+  the default and preserve the production `:nfc-reader` API.
+- Support `Ndef.connect()`, connection state, reads of the configured fixed
+  message and safe `close()`. Keep platform connection preconditions.
+- Reject writes and unsupported operations explicitly. No `transceive`,
+  formatting, making tags read-only, HCE, new technologies or RF exchange.
+- Do not expand process support or initially simulate tag loss/configurable
+  read errors. Metadata such as `isWritable` is not a promise of write support.
+- Guard the internal Binder protocol, fail clearly on unsupported versions and
+  validate API 26, 30, 34, 35 and 36 with normal hidden-API settings before
+  publishing support. Document unverified OEM/physical-device behaviour.
+
+[#79](https://github.com/igarciadelamo/nfc-kit/issues/79) owns activation,
+operation/error semantics, ownership of parceled copies and complete reader
+delivery tests. The experiment remains in test sources; there is no new public
+strategy, JSON switch or working opt-in in the current libraries.
+
+Until that work ships, use the [app-owned read interface](FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message)
+to test a connect-based app's processing code. Reader injection still requires
+`NfcReaders`; adopting it and adapting adapter-availability guards in Txoka is a
+separate consumer integration step. The read interface leaves real tag I/O
+untested, so it is not equivalent to the future contract.
+
+This narrows the previous blanket exclusion of NDEF I/O. The
+[#48 technology decision](https://github.com/igarciadelamo/nfc-kit/issues/48)
+remains unchanged: fabricated tags expose `NfcA` + `Ndef` only.
 
 ## Artifact names
 
@@ -82,8 +129,9 @@ These are not planned for `0.x`:
 
 - **HCE and card emulation.** NFC Kit is a test injector, not an NFC service.
 - **Phone-to-phone NFC / peer-to-peer.** There is no second device in the loop.
-- **NDEF I/O, writing, `connect()` or `transceive()`.** The fake tag has no
-  `INfcTag`; only discovery metadata is available.
+- **NDEF writing, formatting, making tags read-only and `transceive()`.** Only
+  the [limited NDEF-read contract](#simulated-ndef-reads) is planned; it does not
+  provide general NFC I/O, tag-loss or configurable read-error simulation.
 - **Third-party APKs and release builds.** The module must be compiled into the
   app under test as `debugImplementation`.
 - **Root-only paths.** The adb shell and `DUMP` permission are sufficient.

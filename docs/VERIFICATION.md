@@ -144,6 +144,68 @@ JitPack POMs:
   checksum-verified. The API docs workflow also deployed successfully to GitHub
   Pages.
 
+## NDEF-read feasibility experiment (#78)
+
+**2026-12-11, test-source prototype for [#78](https://github.com/igarciadelamo/nfc-kit/issues/78),
+not released support.** The experiment lives entirely in `:nfc-test/src/androidTest`;
+the public API and default discovery-only factory are unchanged. This record is
+separate from the released-library matrix above.
+
+| AOSP GMD API | Experiment tests | Hidden API settings |
+| --- | --- | --- |
+| 26 | 11 passed, 0 failed, 0 skipped | All three policy settings unset (`null`). |
+| 35 | 11 passed, 0 failed, 0 skipped | All three policy settings unset (`null`). |
+| 36 | 11 passed, 0 failed, 0 skipped | All three policy settings unset (`null`); isolated Android home. |
+
+API 26 initially exposed a missing Binder descriptor; using public
+`attachInterface(null, descriptor)` fixed it. The first API 36 run was rejected
+by the test's environment check because the existing AVD snapshot had
+`hidden_api_policy=1`. It was repeated successfully with a fresh Android home;
+the existing AVD and its policy were not changed. The tests require normal
+hidden-API enforcement and log all three policy values rather than relaxing
+them or silently skipping the experiment.
+
+Targeted API 26/35 checks:
+
+```bash
+./gradlew :nfc-test:api26DebugAndroidTest :nfc-test:api35DebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=es.igarciadelamo.nfctest.BinderNdefTagTest
+```
+
+API 36 was run with `ANDROID_USER_HOME` set to a new temporary directory and
+`ANDROID_AVD_HOME` to its `avd` child. To reproduce, replace `<fresh-directory>`
+with a new directory, not an existing Android home:
+
+```bash
+ANDROID_USER_HOME="<fresh-directory>" ANDROID_AVD_HOME="<fresh-directory>/avd" \
+  ./gradlew --no-daemon :nfc-test:api36DebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=es.igarciadelamo.nfctest.BinderNdefTagTest
+```
+
+The full `:nfc-test:api35DebugAndroidTest` suite also completed: 57 tests,
+0 failures, 14 existing REFLECTION skips; all 11 experiment tests ran. Formatting,
+JVM test checks, both library API checks, `:nfc-test:lintDebug` and the sample
+release guard passed with:
+
+```bash
+./gradlew spotlessCheck testDebugUnitTest apiCheck :nfc-test:lintDebug \
+  :sample:verifyReleaseHasNoNfcTest :nfc-test:api35DebugAndroidTest
+```
+
+**Conclusion:** the hypothesis is viable on these three AOSP images without a
+reflected constructor. This evidence supports the
+[limited `0.x` read scope decision](ROADMAP.md#simulated-ndef-reads);
+[#79](https://github.com/igarciadelamo/nfc-kit/issues/79) tracks implementation.
+The experiment does not ship read support. API 30/34 runtime checks, real/OEM
+devices, tag-loss and I/O-error simulation, concurrent access to copies of one
+tag, full reader-lifecycle/adb delivery and Txoka integration remain unverified.
+The callback test invokes
+`TagCallback` on a worker directly; it is not a Txoka end-to-end test.
+
+See [the Binder protocol notes](PARCEL_LAYOUTS.md#binder-backed-ndef-read-experiment)
+for operations and version assumptions. The JSON, published AARs and supported
+tag technologies are not expanded by this experiment.
+
 ## Previous runs
 
 | Date | Scope | Result |

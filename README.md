@@ -25,7 +25,8 @@
 >
 > - No HCE card emulation and no phone-to-phone NFC.
 > - No injection into third-party APKs or release builds.
-> - No NDEF I/O: `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail;
+> - No NDEF I/O in current releases: `connect()`, `getNdefMessage()` and
+>   `writeNdefMessage()` fail;
 >   use `getCachedNdefMessage()` for discovery data.
 > - NFC-A / Type 2 tags only.
 
@@ -214,6 +215,11 @@ class MyActivity : Activity() {
     }
 }
 ```
+
+The current injected tag supports discovery metadata, not `connect()`-based
+reads. If your callback connects to the tag, see the
+[reader troubleshooting and app-owned read interface](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
+Optional simulated NDEF reads are [planned, not yet available](docs/ROADMAP.md#simulated-ndef-reads).
 
 ### 3. Send a tag
 
@@ -549,10 +555,12 @@ API 30, 34, 35 and 36.
 - **NFC-A Type 2 only.** Every fake tag exposes `NfcA` + `Ndef`. MifareUltralight,
   IsoDep, NfcB, NfcF and NfcV are not fabricated; see the
   [roadmap decision](docs/ROADMAP.md#tag-technologies-beyond-nfc-a-type-2).
-- **No NDEF I/O.** The injected `Tag` carries discovery metadata (`id`,
-  `techList`, `cachedNdefMessage`) but has no `INfcTag`, so `connect()`,
-  `getNdefMessage()` and `writeNdefMessage()` fail. Use
-  `getCachedNdefMessage()` for the discovery payload.
+- **No NDEF I/O in current releases.** The injected `Tag` carries discovery
+  metadata (`id`, `techList`, `cachedNdefMessage`) but has no `INfcTag`, so
+  `connect()`, `getNdefMessage()` and `writeNdefMessage()` fail. Use
+  `getCachedNdefMessage()` for the discovery payload. Optional simulated reads
+  are [planned, not yet implemented](docs/ROADMAP.md#simulated-ndef-reads);
+  [connect-based apps can use an app-owned read interface today](docs/FAQ.md#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
 - **Malformed tech-list filters are ignored.** If the `meta-data` XML cannot be
   loaded or parsed, the activity is skipped and resolution falls through to
   `TAG_DISCOVERED`.
