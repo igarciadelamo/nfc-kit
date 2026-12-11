@@ -108,7 +108,7 @@ internal class NdefReadService(message: NdefMessage) : Binder() {
         private const val ERROR_IO = -1
         private const val ERROR_NOT_SUPPORTED = -21
 
-        // AOSP INfcTag.aidl on API 26, 30, 34, 35 and 36. See PARCEL_LAYOUTS.md.
+        // AOSP INfcTag.aidl on API 26, 30, 34, 35, 36 and 37. See PARCEL_LAYOUTS.md.
         private const val CONNECT = IBinder.FIRST_CALL_TRANSACTION
         private const val RECONNECT = IBinder.FIRST_CALL_TRANSACTION + 1
         private const val IS_NDEF = IBinder.FIRST_CALL_TRANSACTION + 3
@@ -119,9 +119,9 @@ internal class NdefReadService(message: NdefMessage) : Binder() {
         private const val IS_TAG_UP_TO_DATE = IBinder.FIRST_CALL_TRANSACTION + 18
 
         fun requireSupportedSdk(sdkInt: Int) {
-            if (sdkInt !in setOf(26, 30, 34, 35, 36)) {
+            if (sdkInt !in setOf(26, 30, 34, 35, 36, 37)) {
                 throw UnsupportedOperationException(
-                    "NDEF_READ supports API 26, 30, 34, 35 and 36 only; got API $sdkInt. " +
+                    "NDEF_READ supports API 26, 30, 34, 35, 36 and 37 only; got API $sdkInt. " +
                         "Discovery-only tags remain available; no fallback was applied.",
                 )
             }

@@ -25,12 +25,13 @@ the libraries target Java 17 and `minSdk 26`.
 | API 34 | `api34DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
 | API 35 | `api35DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
 | API 36 | `api36DebugAndroidTest` per module | 2026-12-11, #79 source | All four modules passed; 104 tests, 14 REFLECTION skips |
+| API 37 | `api37DebugAndroidTest` per module | 2026-12-11, #84 source | All four modules passed; 104 tests, 14 REFLECTION skips |
 | CI device workflow | API 34 connected suites | 2026-12-07, [run 47855098012](https://github.com/igarciadelamo/nfc-kit/actions/runs/47855098012) | All four modules passed in 8m 18s |
 
 Each current device row covers `nfc-test`, `sample`, `sample-e2e` and `nfc-reader`,
 not just a filtered NDEF-read suite. Counts include skipped tests. See
 [the #79 record](#opt-in-ndef-read-implementation-79) for per-module counts and
-commands. These are the `0.5.0` source results recorded before tagging. The `0.4.0` reference run (`02e7fed`) is preserved below.
+commands. These are the `0.5.1` source results recorded before tagging. The `0.4.0` reference run (`02e7fed`) is preserved below.
 
 In the `0.4.0` API 35 run, `ParcelLayoutDiagnosticTest` reported **420 bytes** and a
 byte-for-byte match between the hand-written layout and the platform
@@ -53,7 +54,7 @@ The Block D API 35 run added coverage for:
 # JVM suites (all modules)
 ./gradlew testDebugUnitTest
 
-# Full library matrix (API 30, 34, 35 and 36)
+# Full library matrix (API 30, 34, 35, 36 and 37)
 ./gradlew :nfc-test:allDevicesGroupAndroidTest
 
 # Compatibility floor
@@ -155,7 +156,7 @@ JitPack POMs:
 
 ## Known gaps
 
-- Explicit `REFLECTION` is skipped on API 30, 34, 35 and 36 under normal hidden
+- Explicit `REFLECTION` is skipped on API 30, 34, 35, 36 and 37 under normal hidden
   API policy; the new read-mode contract tests are not skipped.
 - Physical devices and OEM NFC stacks are not covered; GMD images have no NFC
   adapter, so reader-mode tests expect `NO_ADAPTER`.
@@ -164,7 +165,7 @@ JitPack POMs:
   module must still use adb by design. Both routes were run on all five local APIs.
 - The device workflow still runs only API 34; the five-API matrix is local.
 - Each API uses one AOSP GMD image; this does not prove OEM hidden-API or real
-  reader-mode behavior.
+  reader-mode behavior. API 37 was also run on a 16 KB Play Store emulator.
 - The `v0.4.0` and `v0.5.0` Release workflows ran successfully and their
   assets were checksum-verified. The API docs workflow deployed successfully
   to GitHub Pages for both releases.
@@ -309,6 +310,36 @@ is retained and the `nfc-reader` dump is unchanged. A host-side smoke test with
 a fake adb passed five checks: default/opt-in option forwarding for both
 broadcast and cold start, and `--help` advertising `--ndef-read`. Real adb
 delivery/consumption is covered by `NdefReadInjectionTest`, not that host fake.
+
+## API 37 support (#84)
+
+API 37 uses the same `INfcTag.aidl` declaration order and `Tag` Parcel layout as
+API 36; `ParcelLayoutDiagnosticTest` reported 428 bytes, byte-for-byte identical.
+`NdefReadService.requireSupportedSdk` now allows API 37 and the `allDevices`
+managed-device group includes it.
+
+**2026-12-11:** all four API 37 module suites passed on the AOSP 4 KB GMD image
+and on a Play Store 16 KB emulator, with normal hidden-API policy.
+
+| Environment | `nfc-test` | `sample` | `sample-e2e` | `nfc-reader` |
+| --- | --- | --- | --- | --- |
+| GMD AOSP API 37 (4 KB) | 62 tests, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+| Play Store API 37 (16 KB), connected | 62 tests, 14 REFLECTION skips | 28 passed | 10 passed | 4 passed |
+
+All 16 `NdefReadTagTest` and 7 `NdefReadInjectionTest` cases ran unskipped on both.
+All three hidden-API settings were unset (`null`). Total on each environment:
+**104 passed, 14 existing REFLECTION skips, 0 failures/errors.**
+
+Commands:
+
+```bash
+./gradlew :nfc-test:api37DebugAndroidTest :sample:api37DebugAndroidTest \
+  :sample-e2e:api37DebugAndroidTest :nfc-reader:api37DebugAndroidTest
+```
+
+For the 16 KB check, run the same four modules with `connectedDebugAndroidTest`
+against the API 37 emulator. OEM/physical devices and real NFC radio behavior
+remain unverified.
 
 ## Previous runs
 

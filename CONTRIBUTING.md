@@ -67,7 +67,7 @@ emulator. Run them locally when you change delivery, lifecycle or parcel code:
 
 ```bash
 ./gradlew :nfc-test:compatGroupAndroidTest   # API 26, compatibility floor
-./gradlew :nfc-test:allDevicesGroupAndroidTest # API 30, 34 and 36
+./gradlew :nfc-test:allDevicesGroupAndroidTest # API 30, 34, 35, 36 and 37
 ./gradlew :sample:allDevicesGroupAndroidTest
 ./gradlew :sample-e2e:allDevicesGroupAndroidTest
 ```

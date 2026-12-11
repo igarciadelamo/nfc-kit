@@ -35,7 +35,7 @@ with `getCachedNdefMessage()`.
 Since `0.5.0`, [opt-in simulated NDEF reads](../README.md#6-opt-in-to-simulated-ndef-reads) are available
 through `TagBehavior.NDEF_READ`, adb `tag_behavior=ndef_read` or the script's
 `--ndef-read`. These use a local Binder for in-memory connect/read/close on
-API 26, 30, 34, 35 and 36, not real NFC I/O. They do not enable writing or
+API 26, 30, 34, 35, 36 and 37 (API 37 since `0.5.1`), not real NFC I/O. They do not enable writing or
 transceive. The option applies to one tag only.
 For apps on older artifacts, use the
 [app-owned read interface below](#why-does-my-reader-callback-receive-a-tag-but-not-its-message).
@@ -100,7 +100,7 @@ anything. If the app catches the exception, the symptom can be a successful tap
 with no UI update. Delivery result `1` confirms delivery/launch, not successful
 reading or processing by the app.
 
-With `0.5.0`, opt in to
+With `0.5.1`, opt in to
 [simulated NDEF reads](../README.md#6-opt-in-to-simulated-ndef-reads)
 to exercise the existing connect/read/close callback without changing it.
 If you use `0.4.0` or older, or want to replace Android I/O instead, keep it
